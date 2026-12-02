@@ -1,11 +1,16 @@
-
-name: Unzip The Solar and Commit 
+name: Unzip Build16 and Commit
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - The-solar
+    inputs:
+      target_dir:
+        description: '解凍先のディレクトリ（リポジトリルートの場合は "."）'
+        required: false
+        default: 'build16'
+      delete_zip:
+        description: '解凍後に元のZIPファイルを削除するか（true / false）'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -13,55 +18,41 @@ permissions:
 jobs:
   unzip-and-commit:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          persist-credentials: true
 
-      - name: Extract The Solar ZIP
-        shell: bash
+      - name: Verify ZIP file exists
         run: |
-          set -euo pipefail
-
-          ZIP_FILE="Itemplus-The-solar%20%281%29.zip"
-
+          ZIP_FILE="Build16 (2) (16).zip"
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "ERROR: $ZIP_FILE not found"
+            echo "Error: '$ZIP_FILE' が見つかりません。"
             exit 1
           fi
 
-          mkdir -p extracted_solar
-          unzip -oq "$ZIP_FILE" -d extracted_solar
-
-          SOURCE_DIR="extracted_solar/Itemplus-The-solar/src"
-
-          if [ ! -d "$SOURCE_DIR" ]; then
-            echo "ERROR: src/ not found in ZIP"
-            find extracted_solar -maxdepth 5 -type d
-            exit 1
-          fi
-
-          mkdir -p src
-          cp -a "$SOURCE_DIR/." src/
-
-          rm -rf extracted_solar
-
-      - name: Commit extracted source
-        shell: bash
+      - name: Extract ZIP archive
         run: |
-          set -euo pipefail
+          ZIP_FILE="Build16 (2) (16).zip"
+          DEST_DIR="${{ inputs.target_dir }}"
+          mkdir -p "$DEST_DIR"
+          # ファイル名にスペースや括弧が含まれるため必ずダブルクォーテーションで囲む
+          unzip -o "$ZIP_FILE" -d "$DEST_DIR"
 
+          if [ "${{ inputs.delete_zip }}" = "true" ]; then
+            rm -f "$ZIP_FILE"
+          fi
+
+      - name: Commit and push changes
+        run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@://github.com"
 
-          git add src/
+          git add -A
 
-          if git diff --cached --quiet; then
-            echo "No source changes to commit."
+          if git diff --staged --quiet; then
+            echo "コミットする変更はありません。"
             exit 0
           fi
 
-          git commit -m "Update The Solar source from ZIP"
+          git commit -m "chore: extract Build16 (2) (16).zip"
           git push
