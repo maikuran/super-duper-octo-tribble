@@ -1,0 +1,12 @@
+Build 19 static checks
+- game.js JavaScript syntax: node --check passed
+- Build 18 expansion script retained
+- ZIP integrity: unzip -t passed
+- Runtime browser battle test: not performed
+
+Manual test:
+1. Start an expedition battle with three dragons.
+2. Drag a skill icon onto a living enemy.
+3. Confirm all living allies show ⬆️ Damage Increase for 3 turns.
+4. Confirm the selected enemy shows 📉 Damage Decrease for 3 turns.
+5. Compare enemy attack damage before and after the debuff; affected enemy attacks should be reduced by 30%.

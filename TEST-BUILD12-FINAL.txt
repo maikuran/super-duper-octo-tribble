@@ -1,0 +1,15 @@
+BUILD12 FINAL REPAIR - VERIFICATION RECORD
+
+Command-line checks performed:
+- node --check game.js: PASS
+- node --check build11.js: PASS
+- node --check build12.js: PASS
+- node --check build12-hotfix.js: PASS
+- Node runtime harness: PASS
+  * Hatching a ready egg while the island is already over its nominal habitat capacity creates the dragon and consumes the egg.
+  * A successfully constructed 3-vs-3 battle deducts exactly one energy.
+  * A second start attempt while a battle is still active is rejected without another deduction.
+- Source scan: no legacy hatch messages that block on full island/house capacity remain in game.js.
+- index.html loads build12-hotfix.js after game.js, build11.js and build12.js.
+
+The visible game name remains Build12. A full interactive browser/IndexedDB session was not available for this verification, so this record does not claim browser testing.

@@ -1,0 +1,20 @@
+Build12 stage-unlock repair verification
+
+Source diagnosis:
+- Stage progress depended on a battleTurn wrapper comparing state.wins.
+- The actual 3-vs-3 battle ends in mv3FinishVictory. Progress was not attached directly to that authoritative victory event, and the recorder relied on state.stage rather than the battle's captured stage.
+
+Repair:
+- build12-hotfix.js wraps mv3FinishVictory directly.
+- It captures battle.stage before the victory core runs, records the clear, advances maxStageUnlocked, advances state.stage, re-renders, and saves.
+- Repeat victories preserve the highest unlocked stage and increment clear counts.
+
+Checks performed:
+- node --check game.js: PASS
+- node --check build11.js: PASS
+- node --check build12.js: PASS
+- node --check build12-hotfix.js: PASS
+- Node VM test of the actual installed victory-hook source: PASS (first clear unlocks stage 2; repeat clear preserves stage 2 and increments clear count)
+- ZIP integrity: checked after packaging
+
+Not performed: full browser/IndexedDB end-to-end play test.
