@@ -1,0 +1,19 @@
+/* Build21: unify Void dragon rendering with the native roster art and unlock all three body plans. */
+(()=>{'use strict';
+const palettes={voidmaw:['#35264d','#9b7bc4','#1b1429','#d7c8eb'],nightveil:['#30234e','#a48ce2','#17122e','#f2eaff'],riftclaw:['#3b285b','#bb83df','#20132f','#f6d7ff'],eclipsor:['#24263c','#7778b9','#111522','#d5d7ff'],starshard:['#40345e','#c5b8f2','#1d1934','#fff4d4']};
+const bodyTypes={voidmaw:'Toughest',nightveil:'Winged',riftclaw:'Crawling',eclipsor:'Toughest',starshard:'Winged',gravemantle:'Toughest',tidecrest:'Crawling',bloomspire:'Crawling',stormlance:'Winged',solflare:'Toughest'};
+for(const [id,palette] of Object.entries(palettes)){const s=species.find(x=>x.id===id);if(s)s.colors=palette;}
+Object.assign(MV3_BODY,bodyTypes);
+if(!state.mv21ShapeDefaults){state.dragons.forEach(d=>{if(bodyTypes[d.species])d.shape=bodyTypes[d.species]});state.mv21ShapeDefaults=true;}
+const valid=['Winged','Toughest','Crawling'];
+mv3Body=function(d){return valid.includes(d?.shape)?d.shape:(MV3_BODY[d?.species]||'Winged')};
+mv3LockBodies=function(){state.dragons.forEach(d=>{if(!valid.includes(d.shape))d.shape=MV3_BODY[d.species]||'Winged'});};
+// Use the same native SVG dragon renderer as the existing roster; do not render the mismatched five-layer PNG set.
+const nativeDragonSvg=window.dragonSVG;
+window.dragonSVG=function(d,uid='d'){const body=mv3Body(d),svg=nativeDragonSvg.call(this,{...d,shape:body},uid);return svg.replace(/class="dragon-svg([^\"]*)"/,(_,classes)=>`class="dragon-svg${classes} bodytype-${body.toLowerCase()}"`)};
+try{dragonSVG=window.dragonSVG}catch(_){}
+const detailCore=window.renderDetail;
+if(typeof detailCore==='function'){const detail=function(){detailCore.apply(this,arguments);const d=dragon(selectedUid);if(!d)return;const host=$('dragonDetail');if(!host||host.querySelector('.mv21-body-picker'))return;const picker=document.createElement('section');picker.className='mv21-body-picker';picker.innerHTML=`<h3>🐉 体型の解放・変更</h3><p>3種類すべて使用できます。選ぶと島・図鑑・バトルの表示に反映されます。</p><div class="mv21-body-options">${valid.map(v=>`<button type="button" data-body="${v}" class="${mv3Body(d)===v?'active':''}"><b>${v}</b><small>${v==='Winged'?'翼を広げた飛行型':v==='Toughest'?'重装甲の大型型':'低い姿勢の這行型'}</small></button>`).join('')}</div>`;host.appendChild(picker);picker.querySelectorAll('[data-body]').forEach(b=>b.addEventListener('click',()=>{d.shape=b.dataset.body;save(true);renderAll();if(selectedUid)renderDetail()}));};window.renderDetail=detail;try{renderDetail=detail}catch(_){}}
+const css=document.createElement('style');css.textContent=`.mv21-body-picker{margin-top:16px;padding:15px;border:1px solid #b9cdb6;border-radius:14px;background:linear-gradient(145deg,#fbfff8,#edf4e9)}.mv21-body-picker h3{margin:0 0 6px;color:#294832}.mv21-body-picker p{margin:0 0 12px;color:#647565;font-size:12px}.mv21-body-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mv21-body-options button{min-height:64px;padding:9px 6px;border:1px solid #bdcdb9;border-radius:10px;background:#fff;color:#38523b;cursor:pointer}.mv21-body-options button.active{border:2px solid #8062b2;background:#f0eaff;box-shadow:0 0 0 2px #8062b222}.mv21-body-options b,.mv21-body-options small{display:block}.mv21-body-options small{margin-top:4px;font-size:10px;color:#718071}.dragon-svg.bodytype-winged{transform:scale(1.08,.94);transform-origin:center}.dragon-svg.bodytype-toughest{transform:scale(1.12,1.08);transform-origin:center;filter:drop-shadow(0 2px 3px #bda46b55)}.dragon-svg.bodytype-crawling{transform:scale(1.13,.86) translateY(5px);transform-origin:center}@media(max-width:520px){.mv21-body-options{grid-template-columns:1fr}}`;
+document.head.appendChild(css);window.MEDIEVALVILLE_BUILD21='native-svg-void-palette-three-body-types';try{mv3LockBodies();renderAll();save(true)}catch(e){console.warn('[Build21] refresh skipped',e)}console.info('[Build21] Void dragon art unified; Winged/Toughest/Crawling selectable');
+})();

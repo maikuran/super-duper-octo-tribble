@@ -1,0 +1,52 @@
+Medievalville Build 12 verification report
+==========================================
+
+Source base
+-----------
+- Continued from the latest available Medievalville Build 11 ZIP in the Library.
+- Existing local save fields, IndexedDB store name/key, Supabase schema/config, and Build 11 utility systems were retained.
+
+Static checks
+-------------
+- JavaScript syntax: PASS
+  - game.js
+  - build11.js
+  - build12.js
+  - decimal.js
+  - supabase-config.js
+- Species anatomy: PASS
+  - 27 species
+  - 27 fixed body-type entries (Winged / Toughest / Crawling only)
+  - 135 dragon part/ornament PNGs present; 135 unique file hashes
+  - all 27 species have a dedicated idle-animation selector
+- Expedition formations: PASS
+  - stages 1–35 each have exactly 3 distinct known dragon IDs
+  - 35 unique unordered enemy trios
+- Elemental combat art: PASS
+  - 7 element sigil PNGs present
+  - 7 element attack GIFs present
+  - player and enemy effect playback is queued until after unit DOM refresh
+- Facilities: PASS
+  - 7 house textures and 7 temple textures present
+  - residence, tower, mine, and garden facility images present
+  - all CSS url(...) asset references resolve
+  - all local script/style references in index.html resolve
+- Image decoding: PASS
+  - 150 PNG, 18 JPG, and 9 GIF files decoded without image errors
+- GIF frame counts:
+  - fire / water / plant / wind / lightning / earth: 14 frames each
+  - adamant: 4 frames
+  - attack-wave: 12 frames
+  - adamant-wave: 4 frames
+- ZIP archive: PASS (`unzip -t`)
+
+Not verified in a real browser/device
+-------------------------------------
+- A Chromium smoke test was attempted, but this execution environment's organization browser policy blocked navigation to localhost, 127.0.0.1, and file:// URLs before the page could load. Therefore visual rendering, actual pointer/touch dragging, IndexedDB behavior in a browser, and full battle interaction were not browser-tested here.
+- Live Supabase sign-in, cloud-save round trips, event purchases, listings, and PvP require the configured Supabase project, applied SQL schema, and enabled Anonymous Sign-Ins; these were not live-tested.
+
+BUILD 12 HOTFIX (2026-11-15)
+- Battle start now normalizes all legacy nested energy handlers to exactly one energy point per successfully created 3-vs-3 battle. Invalid team / failed battle creation costs zero.
+- A ready egg can hatch even if its matching house is missing, full, or mismatched; it is assigned to a matching completed house when available, otherwise it is registered without a house assignment. Species body type remains fixed by MV3_BODY/species metadata.
+- Egg timer and not-ready guard remain active; successful hatch removes exactly that egg, adds one dragon, updates discovery, awards hatch XP, and saves.
+- JavaScript syntax rechecked after hotfix. Browser interaction and IndexedDB persistence remain untested in a real browser in this environment.

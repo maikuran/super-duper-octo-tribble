@@ -1,0 +1,16 @@
+Medievalville Build 12.1 Hotfix
+
+Fixed:
+- Battle start now calls the pre-energy battle constructor directly and charges exactly one energy only after a valid 3-vs-3 battle has been created. This avoids stacked legacy startBattle wrappers spending energy multiple times or overwriting the charge.
+- Energy is synchronized through the current Build 10+ regeneration function before checking the balance, and the energy display is refreshed after the charge.
+- Ready eggs can hatch even when the island has no completed matching house, no free house slot, or the habitat capacity check would otherwise block them. House assignment is optional; the dragon is still registered with its species, fixed body type, elements, and discovery entry.
+- The short-incubation save migration now marks each migrated egg and is idempotent, so re-normalizing an old save cannot repeatedly push its hatch deadline into the future.
+
+Validation performed:
+- node --check game.js: passed
+- node --check build12.js: passed
+- unzip -t medievalville-build-12.zip: passed
+
+Not browser-tested:
+- Actual click-to-battle and visual energy refresh in a browser.
+- Actual egg hatch click, IndexedDB persistence, and reload behavior in a browser.
