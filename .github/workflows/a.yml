@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'Build16 (2) (16).zip'
   workflow_dispatch:
 
 permissions:
@@ -22,7 +20,7 @@ jobs:
 
       - name: Extract ZIP archive directly to root
         run: |
-          ZIP_FILE="Build16 (2) (16).zip"
+          ZIP_FILE="Build16 (2) (18).zip"
           if [ ! -f "$ZIP_FILE" ]; then
             echo "Error: '$ZIP_FILE' が見つかりません。"
             exit 1
