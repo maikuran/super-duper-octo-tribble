@@ -1,16 +1,12 @@
 name: Unzip Build16 and Commit
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Build16 (2) (16).zip'
   workflow_dispatch:
-    inputs:
-      target_dir:
-        description: '解凍先のディレクトリ（リポジトリルートの場合は "."）'
-        required: false
-        default: 'build16'
-      delete_zip:
-        description: '解凍後に元のZIPファイルを削除するか（true / false）'
-        required: false
-        default: 'false'
 
 permissions:
   contents: write
@@ -21,8 +17,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
-      - name: Verify ZIP file exists
+      - name: Extract ZIP archive to root
         run: |
           ZIP_FILE="Build16 (2) (16).zip"
           if [ ! -f "$ZIP_FILE" ]; then
@@ -30,22 +28,13 @@ jobs:
             exit 1
           fi
 
-      - name: Extract ZIP archive
-        run: |
-          ZIP_FILE="Build16 (2) (16).zip"
-          DEST_DIR="${{ inputs.target_dir }}"
-          mkdir -p "$DEST_DIR"
-          # ファイル名にスペースや括弧が含まれるため必ずダブルクォーテーションで囲む
-          unzip -o "$ZIP_FILE" -d "$DEST_DIR"
-
-          if [ "${{ inputs.delete_zip }}" = "true" ]; then
-            rm -f "$ZIP_FILE"
-          fi
+          # リポジトリ直下(.)に上書き解凍
+          unzip -o "$ZIP_FILE" -d .
 
       - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@://github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -A
 
@@ -54,5 +43,5 @@ jobs:
             exit 0
           fi
 
-          git commit -m "chore: extract Build16 (2) (16).zip"
-          git push
+          git commit -m "chore: extract Build16 (2) (16).zip to root [skip ci]"
+          git push origin main
