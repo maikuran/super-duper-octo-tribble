@@ -200,6 +200,30 @@ async function restoreRememberedAccount(){
 }
 window.addEventListener('load',()=>restoreRememberedAccount(),{once:true});
 
+/* Medievalbase-native public player roster directory. No third-party database. */
+window.MV30Medievalbase={
+ getSession(){return accountSession?{id:accountSession.id,name:accountSession.name,branch:accountSession.branch||$('mv30GitHubBranch')?.value.trim()||'main'}:null;},
+ async publishArenaRoster(roster){
+  if(!accountSession||!accountKey)throw new Error('先にMEDIEVALBASEアカウントへログインしてください');
+  if(!githubToken)throw new Error('アカウント画面でGitHubに接続してください。PATはMEDIEVALBASEリポジトリのContents: Read and writeが必要です');
+  if(!Array.isArray(roster)||roster.length!==3)throw new Error('ドラゴンを3体選択してください');
+  const clean=roster.map(d=>({species:String(d.species),level:Math.max(1,Math.min(35,Math.floor(Number(d.level)||1)))}));
+  const payload={format:'medievalbase-arena-roster',version:1,accountId:accountSession.id,playerName:accountSession.name,roster:clean,power:clean.reduce((n,d)=>{const sp=species.find(x=>x.id===d.species);return n+(sp?Math.round(sp.hp*(1+(d.level-1)*.15))+(sp.atk+(d.level-1)*3)*5:0);},0),wins:Math.max(0,Number(state?.wins)||0),updatedAt:new Date().toISOString()};
+  const branch=$('mv30GitHubBranch')?.value.trim()||accountSession.branch||'main';
+  const sha=await ghWriteJson('arena/players/'+accountSession.id+'.json',branch,payload,'Medievalbase arena roster: '+accountSession.name);
+  return {sha,playerName:payload.playerName,power:payload.power,updatedAt:payload.updatedAt};
+ },
+ async listArenaRosters(){
+  const branch=accountSession?.branch||$('mv30GitHubBranch')?.value.trim()||'main';
+  const url=API+'/repos/'+REPO_OWNER+'/'+REPO_NAME+'/contents/arena/players?ref='+encodeURIComponent(branch);
+  const headers={'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};if(githubToken)headers.Authorization='Bearer '+githubToken;
+  const response=await fetch(url,{headers});if(response.status===404)return[];let data=null;try{data=await response.json()}catch(_){}if(!response.ok)throw new Error((data?.message||'MEDIEVALBASE名簿の読み込みに失敗')+' (HTTP '+response.status+')');
+  if(!Array.isArray(data))return[];
+  const files=data.filter(x=>x.type==='file'&&/\.json$/i.test(x.name)).slice(0,100);
+  const rows=await Promise.all(files.map(async file=>{try{let raw;if(file.content){raw=decoder.decode(b64ToBytes(file.content.replace(/\s/g,'')));}else{const r=await fetch(file.download_url,{headers:githubToken?{Authorization:'Bearer '+githubToken}: {}});if(!r.ok)throw new Error('roster read failed');raw=await r.text();}const j=JSON.parse(raw);if(j.format!=='medievalbase-arena-roster'||j.version!==1||!Array.isArray(j.roster)||j.roster.length!==3)return null;return j;}catch(e){console.warn('[Medievalbase] skipped invalid roster',file.name,e);return null;}}));
+  return rows.filter(Boolean).filter(x=>x.accountId!==accountSession?.id).sort((a,b)=>(Number(b.power)||0)-(Number(a.power)||0));
+ }
+};
 window.MEDIEVALVILLE_BUILD30='eclipsor-signature-visual-only-stats-preserved+indexeddb-account+aes-gcm-github-json-save+remembered-session+github-write-diagnostics';
 console.info('[Build30] Eclipsor signature design and encrypted GitHub account saves installed; combat stats untouched.');
 })();

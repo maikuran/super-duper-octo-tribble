@@ -88,30 +88,8 @@ renderBattleSkills=function(){oldRenderBattleSkills();if(!battle||battle.done)re
 const oldPlayFx=mv3PlayPendingBattleFx;
 if(typeof oldPlayFx==='function')mv3PlayPendingBattleFx=function(){oldPlayFx();const pending=battle?.pendingPlayerFx;if(!pending)return;const source=$('myFighter')?.querySelector('.active-turn')||$('myFighter'),target=$('enemyFighter')?.querySelectorAll('.enemy-slot')[pending.targetIndex];if(!source||!target)return;const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),shot=document.createElement('i');shot.className='mv13-projectile';shot.style.setProperty('--fx-color',(iconMap[pending.element]||['','#fff'])[1]);shot.style.setProperty('--shot-x',`${b.left-a.left}px`);shot.style.setProperty('--shot-y',`${b.top-a.top}px`);source.appendChild(shot);target.classList.add('mv13-impact');setTimeout(()=>{shot.remove();target.classList.remove('mv13-impact');},550);};
 
-// Arena: use the authoritative status RPC instead of a fragile .single() profile lookup.
-// This handles profiles not yet visible to PostgREST and displays actionable errors.
-async function safeArenaLoad(){
- if(typeof mv10ArenaBusy!=='undefined'&&mv10ArenaBusy)return;
- mv10ArenaBusy=true;
- try{
-   await mv10Connect();
-   const status=await mv10Supabase.rpc('arena_get_status');if(status.error)throw status.error;
-   const p=status.data||{};if(!p.user_id)throw new Error('プレイヤープロフィールがありません。supabase/schema.sql を最新状態で適用してください。');
-   mv10SetStatus(`<strong class="mv13-arena-ok">接続済み</strong><span>${esc(p.display_name||'旅人')}</span><span>サーバーエナジー ${Number(p.energy)||0}/5</span><span>ジェム ${Number(p.gems)||0}</span><span>勝利 ${Number(p.wins)||0}</span>`);
-   const {data:events,error}=await mv10Supabase.from('events').select('*').order('starts_at');if(error)throw error;
-   const event=(events||[]).find(x=>x.id===mv10ArenaEvent&&new Date(x.ends_at).getTime()>Date.now());
-   const evHost=$('mv10Events'),shopHost=$('mv10EventShop');
-   if(evHost)evHost.innerHTML=event?`<b>${esc(event.title)}</b><p>${new Date(event.starts_at).toLocaleDateString('ja-JP')} ～ ${new Date(event.ends_at).toLocaleDateString('ja-JP')}</p><span class="mv10-dragon-badge">限定ドラゴン：テン · 金剛 / 雷電 / 植物</span>`:'現在開催中のイベントはありません';
-   const shop=event?.definition?.shop||[];if(shopHost){shopHost.innerHTML=shop.map(x=>`<div class="mv10-item-row"><div><b>${x.id==='ten_egg'?'限定ドラゴン「テン」の卵':'三晶の紋章'}</b><small>${Number(x.price_gems)||0}ジェム · 購入上限 ${Number(x.limit)||0}</small></div><button data-mv10-buy="${esc(x.id)}">購入</button></div>`).join('')||'販売商品はありません';shopHost.querySelectorAll('[data-mv10-buy]').forEach(b=>b.onclick=()=>mv10BuyEvent(b.dataset.mv10Buy));}
-   await mv10LoadBoard();await mv10LoadInventory();
- }catch(e){console.error('[Build13] arena load failed',e);const msg=String(e?.message||e||'不明なエラー');mv10SetStatus(`<strong>アリーナ接続エラー</strong><span>${esc(msg)}</span>`);const board=$('mv10Board');if(board)board.innerHTML=`<div class="mv13-arena-error">アリーナを読み込めませんでした。Supabase URL・Anon Key・匿名ログイン・最新SQLを確認してください。<br><small>${esc(msg)}</small></div>`;}
- finally{mv10ArenaBusy=false;}
-}
-if(typeof mv10LoadArena==='function')mv10LoadArena=safeArenaLoad;
-if($('mv10RefreshBoard'))$('mv10RefreshBoard').onclick=()=>safeArenaLoad();
-if($('mv10RegisterTeam'))$('mv10RegisterTeam').onclick=()=>mv10RegisterTeam().catch(e=>{console.error('[Build13] team registration',e);toast(`チーム登録失敗：${e.message||e}`);});
-if($('mv10Board'))$('mv10Board').addEventListener('click',e=>{const b=e.target.closest('[data-mv10-challenge]');if(b&&!b.disabled){b.disabled=true;mv10Challenge(b.dataset.mv10Challenge).finally(()=>{if(b.isConnected)b.disabled=false;});}});
-
+// The legacy remote marketplace is disabled. MEDIEVALBASE ghost arena is loaded later.
+async function safeArenaLoad(){const n=$('mv10ArenaStatus');if(n)n.textContent='MEDIEVALBASE AIアリーナを使用します。';}
 // Give the four new species recognizable body ornaments and replace tiny legacy element labels.
 const mv13DragonSvgCore=dragonSVG;
 dragonSVG=function(d,uid='d'){
@@ -129,13 +107,7 @@ renderDragons=function(){mv13RenderDragonsCore();const host=$('dragonList');if(!
 // Unified buff/debuff badges with the same polished element palette.
 const mv13StatusMarkupCore=mv3StatusMarkup;
 mv3StatusMarkup=function(list=[]){return `<span class="mv13-battle-status">${(list||[]).filter(s=>Number(s.turns)>0).map(s=>{const el=({burn:'業火',poison:'植物',slow:'旋風',stun:'雷電',armor:'大地',shield:'清流',haste:'旋風',root:'植物',weaken:'大地'})[s.kind]||'金剛';return `<span class="mv13-status" title="${esc(s.name||s.kind)}：残り${Number(s.turns)}ターン">${icon(el)}<small>${Number(s.turns)}</small></span>`;}).join('')}</span>`;};
-// Relation-safe arena listing renderer (PostgREST may return a row, array, or null).
-if(typeof mv10LoadBoard==='function')mv10LoadBoard=async function(){
- const {data,error}=await mv10Supabase.from('arena_listings').select('id,item_key,created_at,owner_id,arena_profiles(display_name,power)').eq('status','open').neq('owner_id',mv10User.id).order('created_at',{ascending:false}).limit(30);
- if(error)throw error;const host=$('mv10Board');if(!host)return;
- host.innerHTML=(data||[]).map(x=>{const profile=Array.isArray(x.arena_profiles)?x.arena_profiles[0]:x.arena_profiles;return `<article class="mv10-card"><span class="mv10-dragon-badge">PLAYER LISTING</span><h3>${x.item_key==='ten_egg'?'限定ドラゴンの卵':x.item_key==='triad_crest'?'三晶の紋章':esc(x.item_key)}</h3><p>出品者：${esc(profile?.display_name||'旅人')} · 戦力 ${Number(profile?.power)||0}</p><small>${new Date(x.created_at).toLocaleString('ja-JP')}</small><button data-mv10-challenge="${esc(x.id)}">⚔️ 挑戦する（2エナジー）</button></article>`;}).join('')||'<p>現在、他プレイヤーの出品はありません。</p>';
- host.querySelectorAll('[data-mv10-challenge]').forEach(b=>b.onclick=()=>{b.disabled=true;mv10Challenge(b.dataset.mv10Challenge).finally(()=>{if(b.isConnected)b.disabled=false;});});
-};
+// Legacy marketplace listing queries are disabled; MEDIEVALBASE uses public player roster JSON files.
 // Replace legacy PNG placeholders in skill buttons with the new attribute glyphs.
 const mv13RenderSkillsCore=renderBattleSkills;
 renderBattleSkills=function(){mv13RenderSkillsCore();const dock=$('battleSkillDock');if(!dock)return;dock.querySelectorAll('.element-drag').forEach(btn=>{const el=btn.dataset.element;const img=btn.querySelector('img');if(img){const holder=document.createElement('span');holder.className='mv13-icon-slot';holder.innerHTML=icon(el);img.replaceWith(holder);}});};

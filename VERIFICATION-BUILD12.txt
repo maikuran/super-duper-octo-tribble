@@ -4,7 +4,6 @@ Medievalville Build 12 verification report
 Source base
 -----------
 - Continued from the latest available Medievalville Build 11 ZIP in the Library.
-- Existing local save fields, IndexedDB store name/key, Supabase schema/config, and Build 11 utility systems were retained.
 
 Static checks
 -------------
@@ -13,7 +12,6 @@ Static checks
   - build11.js
   - build12.js
   - decimal.js
-  - supabase-config.js
 - Species anatomy: PASS
   - 27 species
   - 27 fixed body-type entries (Winged / Toughest / Crawling only)
@@ -43,7 +41,6 @@ Static checks
 Not verified in a real browser/device
 -------------------------------------
 - A Chromium smoke test was attempted, but this execution environment's organization browser policy blocked navigation to localhost, 127.0.0.1, and file:// URLs before the page could load. Therefore visual rendering, actual pointer/touch dragging, IndexedDB behavior in a browser, and full battle interaction were not browser-tested here.
-- Live Supabase sign-in, cloud-save round trips, event purchases, listings, and PvP require the configured Supabase project, applied SQL schema, and enabled Anonymous Sign-Ins; these were not live-tested.
 
 BUILD 12 HOTFIX (2026-11-15)
 - Battle start now normalizes all legacy nested energy handlers to exactly one energy point per successfully created 3-vs-3 battle. Invalid team / failed battle creation costs zero.

@@ -1,0 +1,16 @@
+MEDIEVALVILLE - PLAYER GHOST AI ARENA FIX
+
+What changed
+- The current player's own profile is excluded; all other visible profiles with three valid dragons can be selected.
+- A listed opponent does not need to be online. Their saved three-dragon roster and levels are reconstructed locally and controlled by the arena AI.
+- The battle is a 3-versus-3 match. The local player chooses elemental actions; the opponent AI selects attacks, healing, and status actions.
+- The roster selector and battle buttons are rebound cleanly to prevent the previous arena handlers from starting duplicate battles.
+- Player dragon ownership and existing save data are not deleted or rewritten by this patch. Wins/rewards are saved through the existing game save path.
+
+Online roster requirements
+4. Each player must choose three different dragons in the arena and press the team registration button once. Registration writes species IDs and levels to arena_profiles.roster.
+5. Other players can then select that saved team and fight it while its owner is offline.
+
+Verification performed
+- Node syntax check passed for every JavaScript file.
+- ZIP integrity test passed.

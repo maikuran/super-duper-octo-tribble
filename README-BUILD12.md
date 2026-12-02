@@ -16,15 +16,12 @@ Build 12 continues the Build 11 save-compatible browser project.
 
 - Species-fixed body types (Winged, Toughest, Crawling), 27 species-specific five-part texture sets and ornaments, and individual idle animations.
 - Strict one-ally-action / one-enemy-action alternation, independent enemy targeting, per-element battle effects, draggable PNG element sigils, and visible buff/debuff turn counters.
-- Build 11 localStorage + IndexedDB save reconciliation, optional Supabase cloud save, two island spaces, utility shop, breeding timers, and battle energy.
 
 ## Verification
 
 - `node --check` passed for `game.js`, `build11.js`, `build12.js`, and `decimal.js`.
 - The archive was checked with `unzip -t`.
 - Every referenced dragon part, elemental sigil, elemental effect GIF, house/temple texture, and facility texture was checked for existence; image files were decoded and GIF frame counts recorded.
-- Chromium navigation to localhost, 127.0.0.1, and file URLs was blocked by the execution environment's organization browser policy, so visual rendering and real drag/touch interaction were not browser-tested. Live Supabase services and cross-device cloud saves also require the configured project/device and are not claimed as verified. See `VERIFICATION-BUILD12.txt`.
 
 ## Run
 
-Serve this folder through localhost or HTTPS. The online arena and cloud save require the existing Supabase URL/publishable key, the SQL schema in `supabase/schema.sql`, and Anonymous Sign-Ins enabled. Never put a service-role key in browser code.

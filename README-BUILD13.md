@@ -11,10 +11,8 @@ Build 13 is based on the supplied Build12-mirror project.
 - Arena status uses the authoritative `arena_get_status` RPC instead of a fragile `.single()` profile query; listing relations are null/array safe and errors are shown in the UI.
 
 ## Install
-Extract the ZIP and open `index.html` through the same hosting setup used by Build12. Keep the existing `supabase-config.js` values and apply the supplied `supabase/schema.sql` to the connected Supabase project if its schema is not current.
 
 ## Save compatibility
 The game keeps the existing local save key and retains dragon UIDs, levels, learned skill fields, inventory, currencies, stage progress and island objects. Build13 does not reset the save.
 
 ## Validation
-All local JavaScript files pass `node --check`. Supabase online features still require valid project credentials, anonymous sign-in enabled, and the SQL schema applied.

@@ -44,11 +44,7 @@ function mv11Persist(silent=false){
     try{localStorage.setItem('dragonIslandSave',raw);localOK=true;}catch(e){console.warn('Build11 local backup unavailable',e);}
     try{await mv11WriteIDB(snapshot);idbOK=true;}catch(e){console.warn('Build11 IndexedDB write unavailable',e);}
     if(!localOK&&!idbOK)throw new Error('ブラウザの保存領域が利用できません');
-    if(mv10CloudReady&&mv10Supabase&&mv10User&&Date.now()-mv11LastCloudWrite>2500){
-      mv11LastCloudWrite=Date.now();
-      const {error}=await mv10Supabase.rpc('arena_save_game',{p_save:snapshot});
-      if(error)console.warn('Build11 cloud save failed; local backup retained',error);
-    }
+    /* MEDIEVALBASE account save handles cloud sync; no legacy arena DB. */
     return true;
   }).then(ok=>{if(!silent)toast('保存しました');return ok;}).catch(e=>{console.error('Build11 save failed',e);if(!silent)toast('保存に失敗しました。ブラウザの保存領域を確認してください');return false;});
   return mv11WriteQueue;
@@ -176,7 +172,6 @@ function mv11InstallArena(){
   const nav=document.querySelector('.tabs');
   if(nav&&!nav.querySelector('[data-tab="arena"]'))nav.insertAdjacentHTML('beforeend','<button class="tab" data-tab="arena">🏟️ オンラインアリーナ</button>');
   document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(t.dataset.tab==='arena'&&typeof mv10LoadArena==='function')mv10LoadArena();}));
-  if($('mv10RegisterTeam'))$('mv10RegisterTeam').onclick=()=>mv10RegisterTeam().catch(e=>toast(e.message||'チーム登録に失敗しました'));
   if($('mv10RefreshBoard'))$('mv10RefreshBoard').onclick=()=>mv10LoadArena();
 }
 
