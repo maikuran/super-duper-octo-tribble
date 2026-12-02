@@ -1,4 +1,4 @@
-name: Unzip Build16 and Commit
+name: Unzip Build16 and commit
 
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
         with:
           ref: main
 
-      - name: Extract ZIP archive to root
+      - name: Extract ZIP archive directly to root
         run: |
           ZIP_FILE="Build16 (2) (16).zip"
           if [ ! -f "$ZIP_FILE" ]; then
@@ -28,13 +28,24 @@ jobs:
             exit 1
           fi
 
-          # リポジトリ直下(.)に上書き解凍
-          unzip -o "$ZIP_FILE" -d .
+          mkdir -p /tmp/extracted
+          unzip -o "$ZIP_FILE" -d /tmp/extracted
+
+          shopt -s dotglob
+          # 最上位フォルダが1つだけ存在する場合はその中身を、そうでなければ展開物をそのまま直下へ強制上書きコピー
+          ITEMS=(/tmp/extracted/*)
+          if [ ${#ITEMS[@]} -eq 1 ] && [ -d "${ITEMS[0]}" ]; then
+            cp -rf "${ITEMS[0]}"/* .
+          else
+            cp -rf /tmp/extracted/* .
+          fi
+
+          rm -rf /tmp/extracted
 
       - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@://github.com"
 
           git add -A
 
@@ -43,5 +54,5 @@ jobs:
             exit 0
           fi
 
-          git commit -m "chore: extract Build16 (2) (16).zip to root [skip ci]"
+          git commit -m "chore: force extract Build16 (2) (16).zip to root [skip ci]"
           git push origin main
