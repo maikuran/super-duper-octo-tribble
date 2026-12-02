@@ -1,0 +1,7 @@
+Medievalville Build 12.3 hotfix
+
+- Fixed the egg hatch button retaining an old inline handler from earlier builds. Every render now binds each ready egg button to the current capacity-independent hatch function. The obsolete “居住枠が満員” hatch gate can no longer intercept the click.
+- Replaced the battle-start handler with one authoritative implementation. It validates the selected team and stage, creates a 3-vs-3 battle, then deducts exactly one energy. UI rendering errors no longer cancel the deduction after the battle state has been created.
+- Unified energy synchronization and display at a 20-minute regeneration interval.
+
+Checks: JavaScript syntax and ZIP integrity. Browser interaction / IndexedDB persistence still require runtime testing.

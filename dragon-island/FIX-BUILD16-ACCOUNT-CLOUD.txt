@@ -1,0 +1,12 @@
+Build16 account / GitHub save repair
+
+- Fixed login so a valid local passphrase remains accepted even if a later GitHub read fails.
+- The GitHub connection now refreshes the Save button state and discovers the repository default branch instead of assuming `main`.
+- GitHub API failures now include HTTP status information to distinguish invalid/expired tokens, missing repository access, and write-permission failures.
+- Fine-grained PAT requirements: select `maikuran/medievalbase`, grant Contents: Read and write, and ensure the token is not expired. The account must also have write access to the target branch.
+- Added optional persistent login on this device. The non-extractable AES-GCM CryptoKey is stored in IndexedDB; the password itself is never stored. The GitHub PAT is never persisted and must be entered again after reopening the page.
+- Logout clears the remembered local session but does not delete player profiles or save data.
+- Existing MedievalvilleAccounts profile and accountSaves stores are retained; IndexedDB schema is upgraded from version 1 to 2 by adding only a sessions store.
+- The account save remains encrypted before it is committed to GitHub.
+
+Validation: JavaScript syntax and ZIP integrity checks. A real GitHub commit requires the user's own PAT and was not performed from this environment.

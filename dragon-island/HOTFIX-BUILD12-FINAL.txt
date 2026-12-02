@@ -1,0 +1,14 @@
+MEDIEVALVILLE BUILD12 - FINAL REPAIR
+
+This repair is loaded after game.js, build11.js and build12.js.
+
+Fixed:
+- Hatching no longer checks island-wide capacity or requires a vacant house.
+- A suitable house is assigned only when available; housing is optional.
+- Hatch controls are intercepted in the document capture phase, so stale inline handlers cannot call old capacity checks.
+- Existing original 3v3 battle constructor is reused so the battle system retains its expected state shape.
+- Exactly one energy is deducted only after the original 3v3 battle constructor successfully creates three allies and three enemies.
+- Failed battle setup does not consume energy.
+- Energy synchronization and display are routed through one 20-minute regeneration implementation.
+
+The visible product name remains Build12.

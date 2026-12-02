@@ -1,0 +1,6 @@
+Build16 static validation
+- node --check passed for every JavaScript file in this package.
+- 16 Void dragon species each have five 256x256 PNG parts: body, head, wing, tail and ornament.
+- Shiitake tester unlock handler is replaced in capture phase and grants owned dragon instances, discovered flags and all elemental unlocks.
+- ZIP integrity checked with unzip -t.
+- No claim of a completed live browser gameplay test.
