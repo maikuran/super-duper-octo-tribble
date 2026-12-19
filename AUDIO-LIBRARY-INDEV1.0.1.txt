@@ -1,0 +1,14 @@
+Indev1.0.1 audio research and implementation notes
+
+Playback library researched: Howler.js (MIT)
+https://github.com/goldfire/howler.js
+Howler is a playback manager (Web Audio API with HTML Audio fallback); it does not provide sound recordings itself.
+
+Elemental sample-library candidate researched:
+The Wizard's Eight - Free Elemental Magic Sound Effects (Black Waveform)
+https://blackwaveform.itch.io/the-wizards-eight-free
+The creator describes 8 elemental effects, WAV 48 kHz / 24-bit and OGG, commercial use permitted, no credit required; raw audio redistribution is prohibited by its licence. Do not copy its audio files into this project without a separately permitted redistribution licence.
+
+Current Indev1.0.1 combat audio therefore uses locally generated, filtered-noise foley textures (no oscillators, pitched beeps, or synthetic melodies) so the archive is self-contained. The sound design uses crackle/roar, water rush, leaf rustle, wind, thunder, stone rumble, void rush/whip and crystal/metal noise layers.
+
+The uploaded Void attack GIF is included at assets/effects/void-attack-wave.gif and is used as the travelling projectile.

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="cliff" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#c6ad79"/><stop offset=".18" stop-color="#8d7958"/><stop offset=".42" stop-color="#675b49"/><stop offset=".68" stop-color="#4b5148"/><stop offset="1" stop-color="#293e3d"/></linearGradient>
+ <linearGradient id="grass" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#9dbb72"/><stop offset=".24" stop-color="#729b5b"/><stop offset=".62" stop-color="#507d4c"/><stop offset="1" stop-color="#385d42"/></linearGradient>
+ <linearGradient id="shore" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e4d1a0"/><stop offset=".45" stop-color="#b69c6d"/><stop offset="1" stop-color="#6f6049"/></linearGradient>
+ <linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9f3e9"/><stop offset=".3" stop-color="#75b8b3"/><stop offset="1" stop-color="#2f7478"/></linearGradient>
+ <pattern id="soil" width="74" height="48" patternUnits="userSpaceOnUse"><path d="M-5 12 Q18 4 38 15 T82 11 M-8 35 Q18 27 38 38 T82 33" fill="none" stroke="#e3c998" stroke-opacity=".16" stroke-width="3"/><path d="M4 23l13-3m28 18 15-4" stroke="#2d3f36" stroke-opacity=".22" stroke-width="4"/></pattern>
+ <pattern id="grassgrain" width="48" height="40" patternUnits="userSpaceOnUse"><path d="M8 22l-4-8m4 8 5-10m15 21-2-9m2 9 6-8m10-11-3-7m3 7 5-5" stroke="#d0df9a" stroke-opacity=".28" stroke-width="2" fill="none"/><circle cx="23" cy="9" r="1.8" fill="#e6dfa0" fill-opacity=".24"/></pattern>
+ <filter id="rockNoise" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="3" seed="21"/><feColorMatrix values=".6 0 0 0 .18 .5 0 0 0 .16 .4 0 0 0 .12 0 0 0 .24 0"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
+ <filter id="grassNoise" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".032" numOctaves="2" seed="12"/><feColorMatrix values=".5 0 0 0 .2 0 .7 0 0 .25 0 0 .5 0 .12 0 0 0 .18 0"/><feBlend in="SourceGraphic" mode="soft-light"/></filter>
+ <clipPath id="islandShape"><path d="M800 75 C1100 58 1370 145 1480 335 C1575 500 1510 735 1400 885 C1285 1032 1055 1054 800 1042 C545 1054 315 1032 200 885 C90 735 25 500 120 335 C230 145 500 58 800 75Z"/></clipPath>
+ <g id="grassTuft" stroke="#d3e39a" stroke-width="3" stroke-linecap="round" fill="none"><path d="M0 20Q-7 7-12 0M0 20Q2 5 9-5M0 20Q12 10 18 7M0 20Q-1 5 0-8"/></g>
+ <g id="stone"><path d="M0 18 9 2 29 0 42 13 36 30 13 34Z" fill="#7f8873" stroke="#d0c4a0" stroke-width="3"/><path d="M9 4 29 3 21 17 2 18Z" fill="#b8b89b"/><path d="m13 22 20-6" stroke="#485b50" stroke-width="3"/></g>
+ <g id="flower"><path d="M0 0v22" stroke="#496b43" stroke-width="3"/><circle cx="0" cy="-5" r="5" fill="#f2df9a"/><circle cx="-6" cy="-5" r="4" fill="#e9a8a2"/><circle cx="6" cy="-5" r="4" fill="#e9a8a2"/><circle cy="-11" r="4" fill="#e9a8a2"/></g>
+</defs>
+<!-- Deep rock mass and stratified floating-island cliffs -->
+<path d="M800 75 C1100 58 1370 145 1480 335 C1575 500 1510 735 1400 885 C1285 1032 1055 1054 800 1042 C545 1054 315 1032 200 885 C90 735 25 500 120 335 C230 145 500 58 800 75Z" fill="url(#cliff)" stroke="#3e4a3f" stroke-width="28"/>
+<path d="M140 450 Q230 370 325 426 T520 432 T710 421 T900 436 T1090 417 T1290 428 T1480 400" fill="none" stroke="#d4c18f" stroke-width="26" opacity=".78"/>
+<path d="M100 585 Q260 530 400 585 T700 582 T1000 590 T1300 565 T1510 545" fill="none" stroke="#6f6c57" stroke-width="30" opacity=".9"/>
+<path d="M105 700 Q270 655 420 706 T720 708 T1010 694 T1300 705 T1505 665" fill="none" stroke="#b8a077" stroke-width="20" opacity=".62"/>
+<path d="M175 820 Q330 790 480 830 T780 832 T1080 815 T1380 825" fill="none" stroke="#3c5149" stroke-width="32" opacity=".8"/>
+<path d="M800 75 C1100 58 1370 145 1480 335 C1575 500 1510 735 1400 885 C1285 1032 1055 1054 800 1042 C545 1054 315 1032 200 885 C90 735 25 500 120 335 C230 145 500 58 800 75Z" fill="url(#soil)" opacity=".8"/>
+<!-- Upper grass plateau, irregular natural edge -->
+<g clip-path="url(#islandShape)">
+ <path d="M800 82 C1090 65 1340 151 1447 330 C1535 483 1472 696 1362 840 C1254 978 1044 1005 800 995 C556 1005 346 978 238 840 C128 696 65 483 153 330 C260 151 510 65 800 82Z" fill="url(#grass)" stroke="url(#shore)" stroke-width="42"/>
+ <path d="M800 82 C1090 65 1340 151 1447 330 C1535 483 1472 696 1362 840 C1254 978 1044 1005 800 995 C556 1005 346 978 238 840 C128 696 65 483 153 330 C260 151 510 65 800 82Z" fill="url(#grassgrain)" filter="url(#grassNoise)" opacity=".85"/>
+ <!-- Weathered dirt trails and shallow contours -->
+ <path d="M255 360 Q430 280 585 345 T900 342 Q1100 305 1320 380" fill="none" stroke="#d6c18e" stroke-width="28" stroke-linecap="round" opacity=".3"/>
+ <path d="M260 362 Q430 292 585 354 T900 350 Q1100 314 1320 385" fill="none" stroke="#ead9ad" stroke-width="5" stroke-linecap="round" opacity=".4"/>
+ <path d="M360 760 Q510 680 665 735 T1000 745 Q1180 720 1290 790" fill="none" stroke="#b5a071" stroke-width="19" stroke-linecap="round" opacity=".24"/>
+ <path d="M360 760 Q510 688 665 743 T1000 753 Q1180 728 1290 798" fill="none" stroke="#e3d09c" stroke-width="4" stroke-linecap="round" opacity=".35"/>
+ <!-- Exposed bedrock outcrops -->
+ <path d="M250 485 292 438 354 452 382 505 343 548 270 542Z" fill="#68765c" stroke="#b6a47a" stroke-width="8"/><path d="M280 480 312 450 350 464 333 496 286 514Z" fill="#a3a17b"/>
+ <path d="M1180 255 1230 220 1295 240 1312 295 1260 327 1195 308Z" fill="#68745c" stroke="#c0ae83" stroke-width="8"/><path d="M1215 252 1242 232 1284 251 1264 283 1210 287Z" fill="#a6a17a"/>
+ <path d="M1120 830 1160 785 1225 793 1254 843 1207 882 1140 871Z" fill="#536a51" stroke="#a8966c" stroke-width="8"/>
+ <path d="M400 850 448 811 510 825 524 872 482 907 420 895Z" fill="#5b7050" stroke="#b4a177" stroke-width="7"/>
+ <!-- Small stones, grass clumps and wildflowers -->
+ <use href="#stone" x="400" y="270"/><use href="#stone" x="1020" y="230" transform="rotate(17 1040 250)"/><use href="#stone" x="1360" y="590"/><use href="#stone" x="250" y="675" transform="rotate(-18 270 690)"/><use href="#stone" x="850" y="890"/><use href="#stone" x="690" y="250" transform="scale(.7)"/><use href="#stone" x="980" y="610" transform="scale(.8)"/><use href="#stone" x="540" y="590" transform="scale(.6)"/>
+ <use href="#grassTuft" x="320" y="310"/><use href="#grassTuft" x="470" y="390"/><use href="#grassTuft" x="610" y="235"/><use href="#grassTuft" x="930" y="300"/><use href="#grassTuft" x="1110" y="360"/><use href="#grassTuft" x="1280" y="470"/><use href="#grassTuft" x="1390" y="700"/><use href="#grassTuft" x="1190" y="760"/><use href="#grassTuft" x="970" y="860"/><use href="#grassTuft" x="730" y="820"/><use href="#grassTuft" x="540" y="760"/><use href="#grassTuft" x="300" y="600"/><use href="#grassTuft" x="390" y="900"/>
+ <use href="#flower" x="470" y="510"/><use href="#flower" x="1140" y="500"/><use href="#flower" x="900" y="700"/><use href="#flower" x="620" y="890"/><use href="#flower" x="1320" y="800"/><use href="#flower" x="300" y="760"/>
+ <!-- Root systems gripping the cliff edge -->
+ <g fill="none" stroke="#4d4938" stroke-width="8" stroke-linecap="round" opacity=".7"><path d="M250 390 Q210 500 170 555 Q145 580 133 625 M270 430 Q225 530 224 615 M1350 365 Q1400 470 1450 525 Q1470 550 1470 610 M1320 410 Q1370 535 1360 625 M440 920 Q410 970 380 1000 M1160 920 Q1195 970 1230 1000"/></g>
+ <!-- Natural cracks in the stone rim -->
+ <g fill="none" stroke="#283d3c" stroke-width="5" opacity=".58"><path d="M180 490l-28 42 14 31-30 40 M360 950l35-30 22 20 30-25 M1390 475l-32 35 22 31-17 30 M1250 965l-25-26 16-34-26-22 M800 1008l-25 28 17 30"/></g>
+</g>
+<!-- Waterfalls flowing over the island's cut rock -->
+<g opacity=".9"><path d="M1480 565 Q1510 610 1490 680 L1470 825 Q1460 870 1420 902 Q1450 830 1440 770 L1455 650Z" fill="url(#water)"/><path d="M1488 610 Q1494 710 1450 830" fill="none" stroke="#e4fff2" stroke-width="9" opacity=".72"/><path d="M120 630 Q90 690 120 760 L160 860 Q175 892 205 914 Q170 845 180 780 L155 675Z" fill="url(#water)"/><path d="M120 670 Q132 760 175 850" fill="none" stroke="#e4fff2" stroke-width="8" opacity=".7"/></g>
+<!-- Faceted rock shadows and highlights around the underside -->
+<g fill="none" stroke-linecap="round"><path d="M260 900 Q370 1000 510 1005 M1090 1002 Q1260 980 1350 900" stroke="#d3bd8b" stroke-width="11" opacity=".5"/><path d="M310 960l90 45 80-20 M1210 980l65-45 74-40" stroke="#263e3d" stroke-width="16" opacity=".6"/><path d="M520 1030l60-25 55 27 M980 1025l50-30 62 18" stroke="#d1bd8e" stroke-width="7" opacity=".3"/></g>
+</svg>

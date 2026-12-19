@@ -104,7 +104,7 @@ if(typeof baseTurn==='function'){
    const uid=Number(args[0]),caster=battle.team?.find(x=>x.uid===uid&&x.hp>0);
    const owner=caster&&dragon(caster.uid),ownerEls=owner?[...(owner.elements||[]),spec(owner.species).element]:[];
    const valid=caster&&Number(battle.activeUid)===uid&&(el!=='金剛'||ownerEls.includes('金剛'));
-   if(valid){if(el==='金剛')elementSound[el]();else elementSound[el]();}
+   if(valid){/* Indev1.0.1 uses non-tonal foley audio instead of oscillator tones. */}
   }
   return baseTurn.apply(this,arguments);
  };

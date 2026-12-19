@@ -225,7 +225,7 @@ $('stageSelect').innerHTML=Array.from({length:20},(_,i)=>`<option value="${i+1}"
 // Species anatomy is intrinsic and cannot be edited by the player.
 const MV3_BODY={ember:'Winged',tide:'Crawling',thorn:'Winged',cinder:'Toughest',glacier:'Winged',bloom:'Crawling',zephyr:'Winged',volt:'Crawling',terra:'Toughest',stormwing:'Winged',quartz:'Toughest',mossback:'Toughest'};
 const MV3_ANIM={Winged:'winged',Toughest:'armored',Crawling:'crawler'};
-const MV3_ICON={'業火':'fire','清流':'water','植物':'plant','旋風':'wind','雷電':'lightning','大地':'earth','ボイド':'void'};
+const MV3_ICON={'業火':'fire','清流':'water','植物':'plant','旋風':'wind','雷電':'lightning','大地':'earth','ボイド':'void','金剛':'adamant'};
 function mv3Body(d){return MV3_BODY[d.species]||'Winged'};
 function mv3LockBodies(){state.dragons.forEach(d=>{d.shape=mv3Body(d)});}
 const mv3OldDragonSVG=dragonSVG;
@@ -270,7 +270,7 @@ function renderBattleSkills(){
  const x=battle.team.find(t=>t.uid===battle.activeUid&&t.hp>0);
  if(!x){dock.innerHTML='<b>味方ターン待機中</b>';return;}
  let d=dragon(x.uid),own=spec(d.species).element;
- let els=[...new Set([own,...(d.elements||[])])].filter(el=>state.level>=({業火:1,清流:1,植物:1,旋風:1,雷電:1,大地:1,ボイド:10}[el]||99));
+ let els=[...new Set([own,...(d.elements||[])])].filter(el=>state.level>=({業火:1,清流:1,植物:1,旋風:1,雷電:1,大地:1,ボイド:10,金剛:10}[el]||99));
  if(!Number.isInteger(battle.selectedTarget)||!battle.enemies[battle.selectedTarget]||battle.enemies[battle.selectedTarget].hp<=0){battle.selectedTarget=battle.enemies.findIndex(e=>e.hp>0);}
  dock.innerHTML=`<div class="turn-header"><b>第${battle.turn}ターン · ${spec(d.species).name}の行動</b><small>敵を選択してから属性紋章をドラッグ、または紋章をクリック</small></div><div class="element-drag-list">${els.map(el=>`<button type="button" class="element-drag" draggable="true" data-uid="${x.uid}" data-element="${el}"><img src="assets/elements/${MV3_ICON[el]}-sigil.png" alt="">${el}で攻撃</button>`).join('')}</div><div class="battle-turn-note">攻撃対象：敵${battle.selectedTarget+1} · 攻撃後は敵の行動ターン</div>`;
  dock.querySelectorAll('.element-drag').forEach(t=>{
@@ -320,13 +320,13 @@ function mv3EnemyAction(log){
  mv3Tick(target);mv3Tick(enemy);
 }
 
-function battleTurn(useSkill=true,element=null,forcedUid=null,targetIndex=0){if(!battle||battle.done)return;let ally=battle.team.find(x=>x.uid===Number(forcedUid));if(!ally||ally.uid!==battle.activeUid||ally.hp<=0||!dragon(ally.uid)){toast('現在の行動ドラゴンではありません');return}let d=dragon(ally.uid),base=spec(d.species),el=element||base.element,target=battle.enemies[targetIndex];if(!target||target.hp<=0){toast('その敵はすでに倒れています');return}let req=({業火:1,清流:1,植物:1,旋風:1,雷電:1,大地:1,ボイド:10}[el]||99);if(state.level<req){toast(`属性「${el}」はプレイヤーLv.${req}で解放`);return}let trank=Math.min(4,Number(d.trinketRank||0));
+function battleTurn(useSkill=true,element=null,forcedUid=null,targetIndex=0){if(!battle||battle.done)return;let ally=battle.team.find(x=>x.uid===Number(forcedUid));if(!ally||ally.uid!==battle.activeUid||ally.hp<=0||!dragon(ally.uid)){toast('現在の行動ドラゴンではありません');return}let d=dragon(ally.uid),base=spec(d.species),el=element||base.element,target=battle.enemies[targetIndex];if(!target||target.hp<=0){toast('その敵はすでに倒れています');return}let skillRank=Number(d.skillNodes?.[el]||0);if(useSkill&&skillRank<1){toast(`${el}スキルはアカデミーでスキルポイントを使って習得してください`);return}let req=({業火:1,清流:1,植物:1,旋風:1,雷電:1,大地:1,ボイド:10,金剛:10}[el]||99);if(state.level<req){toast(`属性「${el}」はプレイヤーLv.${req}で解放`);return}let trank=Math.min(4,Number(d.trinketRank||0));
 // Damage Increase and Damage Decrease are both effects of the Void skill only.
 if(el==='ボイド'){
- battle.team.filter(x=>x.hp>0).forEach(x=>mv3AddStatus(x,'damageIncrease',3,.30));
- mv3AddStatus(target,'damageDecrease',3,.30);
+ battle.team.filter(x=>x.hp>0).forEach(x=>mv3AddStatus(x,'damageIncrease',3+Math.floor(skillRank/4),.30+skillRank*.012));
+ mv3AddStatus(target,'damageDecrease',3+Math.floor(skillRank/4),.30+skillRank*.012);
 }
-let dmg=(base.atk+(d.level-1)*3+Math.random()*4)*(1+([0,0.05,0.10,0.14,0.18][trank]||0))*(mv3Has(ally,'weaken')?.65:1)*(mv3Has(ally,'damageIncrease')?1.30:1);if(advantage(el,target.element))dmg*=1.5;let status='';if(el==='業火'){dmg*=1.12;mv3AddStatus(target,'burn',3,Math.max(3,base.atk*.16));status='火傷';}else if(el==='清流'){ally.hp=Math.min(ally.max,ally.hp+base.hp*.12);mv3AddStatus(ally,'shield',2);status='水の盾・小回復';}else if(el==='植物'){mv3AddStatus(target,'poison',3,Math.max(3,base.atk*.14));mv3AddStatus(target,'root',1);status='毒・拘束';}else if(el==='旋風'){dmg*=1.08;mv3AddStatus(ally,'haste',2);status='加速';}else if(el==='雷電'){mv3AddStatus(target,'stun',1);status='麻痺';}else if(el==='大地'){mv3AddStatus(ally,'armor',3);mv3AddStatus(target,'weaken',2);status='装甲強化・攻撃低下';}else if(el==='ボイド'){mv3AddStatus(target,'weaken',3,.4);mv3AddStatus(target,'slow',2,0);dmg*=1.18;status='虚無侵食・鈍化';}target.hp=Math.max(0,target.hp-dmg);let effects=el==='ボイド'?'[味方：Damage Increase +30%] [敵：Damage Decrease -30%]':'';let log=[`${base.name}が ${el}属性で ${target.name} に ${dmg.toFixed(1)} ダメージ！ ${effects} ${status?`[${status}]`:''}`];battle.pendingPlayerFx={targetIndex,element:el,uid:ally.uid};
+let dmg=(base.atk+(d.level-1)*3+Math.random()*4)*(useSkill?1+skillRank*.035:1)*(1+([0,0.05,0.10,0.14,0.18][trank]||0))*(mv3Has(ally,'weaken')?.65:1)*(mv3Has(ally,'damageIncrease')?1.30:1);if(advantage(el,target.element))dmg*=1.5;let status='';if(el==='業火'){dmg*=1.12;mv3AddStatus(target,'burn',3+Math.floor((skillRank-1)/3),Math.max(3,base.atk*(.16+skillRank*.008)));status='火傷';}else if(el==='清流'){ally.hp=Math.min(ally.max,ally.hp+base.hp*(.12+skillRank*.015));mv3AddStatus(ally,'shield',2+Math.floor(skillRank/4));status='水の盾・小回復';}else if(el==='植物'){mv3AddStatus(target,'poison',3+Math.floor(skillRank/3),Math.max(3,base.atk*(.14+skillRank*.01)));mv3AddStatus(target,'root',1+Math.floor(skillRank/5));status='毒・拘束';}else if(el==='旋風'){dmg*=1.08;mv3AddStatus(ally,'haste',2+Math.floor(skillRank/4));status='加速';}else if(el==='雷電'){mv3AddStatus(target,'stun',1+Math.floor(skillRank/6));status='麻痺';}else if(el==='大地'){mv3AddStatus(ally,'armor',3+Math.floor(skillRank/4));mv3AddStatus(target,'weaken',2+Math.floor(skillRank/5));status='装甲強化・攻撃低下';}else if(el==='金剛'){mv3AddStatus(ally,'armor',3+Math.floor(skillRank/4));dmg*=1.08;status='結晶装甲・反撃準備';}else if(el==='ボイド'){mv3AddStatus(target,'weaken',3+Math.floor(skillRank/3),.4+skillRank*.012);mv3AddStatus(target,'slow',2+Math.floor(skillRank/5),0);dmg*=1.18;status='虚無侵食・鈍化';}target.hp=Math.max(0,target.hp-dmg);let effects=el==='ボイド'?'[味方：Damage Increase +30%] [敵：Damage Decrease -30%]':'';let log=[`${base.name}が ${el}属性で ${target.name} に ${dmg.toFixed(1)} ダメージ！ ${effects} ${status?`[${status}]`:''}`];battle.pendingPlayerFx={targetIndex,element:el,uid:ally.uid};
 if(battle.enemies.every(e=>e.hp<=0)){mv3FinishVictory(log);return}
 // Every ally action is followed immediately by one enemy action: strict alternating turns.
 mv3EnemyAction(log);

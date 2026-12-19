@@ -1,8 +1,8 @@
 # MEDIEVALBASE プレイヤーAIアリーナ
 
-- 外部データベースサービスは使用しません。
-- プレイヤー名簿は `maikuran/medievalbase` リポジトリ内の `arena/players/{accountId}.json` に保存します。
-- 登録時はゲームアカウントにログインし、アカウント画面でGitHub PATを接続してください。PATは `maikuran/medievalbase` の Contents: Read and write が必要です。
+- 外部データベースサービスは使用しません。GitHub REST Contents APIで `maikuran/medievalbase` と接続します。
+- プレイヤー名簿は既存のプレイヤー保存領域を利用し、`players/{accountId}/arena.json` に保存します。`players` 直下のアカウントディレクトリを走査して、登録済みのアリーナチームを読み込みます。
+- 登録時はゲームアカウントにログインし、アカウント画面でGitHub Fine-grained PATを接続してください。対象リポジトリの `Contents: Read and write` 権限が必要です。
 - 登録データはプレイヤー名、ドラゴン3体の種族ID・レベル、戦力、勝利数、更新日時のみです。ゲームセーブやパスワード、PATは名簿に含めません。
-- 名簿の読み込みは公開リポジトリのファイルを読み取ります。相手プレイヤーがオフラインでも、保存済みの3体をAIが操作します。
+- 相手プレイヤーがオフラインでも、保存済みの3体をローカルAIが操作します。これはリアルタイム対戦ではなく、登録チームとの非同期PvPです。
 - 対戦結果と報酬は現在の端末のゲームセーブへ反映されます。相手側のセーブを変更しません。

@@ -143,7 +143,7 @@ function mv11BuyUtility(kind){
   }
   if(kind==='xp'){
     if(!selectedUid||!dragon(selectedUid)){toast('先にドラゴン一覧から対象を選択してください');return;}
-    state.gold-=price;const d=dragon(selectedUid);d.xp=Number(d.xp||0)+50;const need=d.level*55;if(d.xp>=need&&d.level<35){d.xp-=need;d.level++;}renderAll();save(true);toast(`${spec(d.species).name}に成長おやつを与えました`);
+    state.gold-=price;const d=dragon(selectedUid);d.xp=Number(d.xp||0)+50;const need=d.level*55;if(d.xp>=need&&d.level<35){const qualified=state.dragons.filter(x=>Number(x.level||1)>=18).length;if(d.level===20&&qualified<3){d.xp=need;toast(`Lv.21にはLv.18以上のドラゴンが3体必要です（現在 ${qualified}/3体）。経験値は保持されます`);}else{d.xp-=need;d.level++;toast(`${spec(d.species).name}がLv.${d.level}に成長！`);}}else toast(`${spec(d.species).name}に成長おやつを与えました`);renderAll();save(true);
   }
 }
 function mv11RenderShop(){ /* 孵化時間短縮商品・卵選択UIは廃止 */ }

@@ -38,7 +38,7 @@
   if(el==='清流'){battle.team.forEach(x=>{if(x.hp>0){const heal=x.max*(tier===2?.24:.12);x.hp=Math.min(x.max,x.hp+heal);if(tier===2)mv3AddStatus(x,'shield',2,0)}})}
   if(el==='金剛'){battle.team.forEach(x=>{if(x.hp>0)mv3AddStatus(x,'shield',tier===2?4:2,0)})}
  }
- const baseTurn=window.battleTurn;if(typeof baseTurn==='function'&&!baseTurn.__mv17){const wrapped=function(useSkill=true,element=null,uid=null,targetIndex=0,...rest){const d=dragon(Number(uid)||Number(battle?.activeUid)),el=element||(d?spec(d.species).element:'業火');if(battle&&!battle.done&&useSkill&&colors[el]){play(el);beam(el,Number(uid)||Number(battle.activeUid),Number(targetIndex)||0);addMastery(el,Number(targetIndex)||0)}return baseTurn.apply(this,arguments)};wrapped.__mv17=true;window.battleTurn=wrapped;try{battleTurn=wrapped}catch(_){} }
+ const baseTurn=window.battleTurn;if(typeof baseTurn==='function'&&!baseTurn.__mv17){const wrapped=function(useSkill=true,element=null,uid=null,targetIndex=0,...rest){const d=dragon(Number(uid)||Number(battle?.activeUid)),el=element||(d?spec(d.species).element:'業火');if(battle&&!battle.done&&useSkill&&colors[el]){if(el!=='ボイド')beam(el,Number(uid)||Number(battle.activeUid),Number(targetIndex)||0);addMastery(el,Number(targetIndex)||0)}return baseTurn.apply(this,arguments)};wrapped.__mv17=true;window.battleTurn=wrapped;try{battleTurn=wrapped}catch(_){} }
  document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.matches('.mv15-skill-icon'))return;ui('tap')},true);
  function watch(id,kind){
   const n=$(id); if(!n||!window.MutationObserver)return;
