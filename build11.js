@@ -182,7 +182,7 @@ function mv11Install(){
   const doc=document.querySelector('title');if(doc)doc.textContent='Medievalville · Build 11';
   renderAll();mv11RenderSpaceControls();mv11RenderShop();mv11RenderEnergy();
   document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{if(t.dataset.tab==='arena')mv10LoadArena?.();if(t.dataset.tab==='shop')mv11RenderShop();}));
-  setInterval(()=>{mv11SyncEnergy();mv11RenderEnergy();},1000);
+  setInterval(()=>{mv11SyncEnergy();},1000);
   setInterval(()=>{if(window.mv9StorageReady)save(true);},20000);
 }
 try{mv11Install();}catch(e){console.error('Build11 installation error',e);toast('Build 11初期化でエラーが発生しました');}

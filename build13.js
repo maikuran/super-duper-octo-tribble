@@ -61,18 +61,18 @@ battleTurn=function(useSkill=true,element=null,forcedUid=null,targetIndex=0,ally
  const caster=battle.team.find(x=>x.uid===Number(forcedUid));if(!caster||caster.uid!==battle.activeUid)return;
  const d=dragon(caster.uid);if(!d)return;
  const els=dragonElements(d);if(element&&!els.includes(element)&&element!==spec(d.species).element){toast('このドラゴンはその属性を使えません');return;}
- if(element==='清流'&&Number(targetIndex)===-1){const ally=battle.team[allyTargetIndex];if(!ally||ally.hp<=0){toast('回復する味方を選んでください');return;}const before=ally.hp;const result=oldBattleTurn(useSkill,element,forcedUid,0);if(!battle||battle.done)return;const heal=Math.max(1,Math.round(finalStats(d).hp*.22));ally.hp=Math.min(ally.max,ally.hp+heal);const gained=ally.hp-before;if(gained>0){mv3AddStatus(ally,'shield',2);const log=$('battleLog');if(log)log.textContent+=`\n💧 ${spec(dragon(ally.uid).species).name}を ${gained} 回復！`;mv3RenderBattleUnits();updateBattle();save(true);}return result;}
+ if(useSkill&&element==='清流'&&Number(targetIndex)===-1){const ally=battle.team[allyTargetIndex];if(!ally||ally.hp<=0){toast('回復する味方を選んでください');return;}const before=ally.hp;const result=oldBattleTurn(useSkill,element,forcedUid,0);if(!battle||battle.done)return;const heal=Math.max(1,Math.round(finalStats(d).hp*.22));ally.hp=Math.min(ally.max,ally.hp+heal);const gained=ally.hp-before;if(gained>0){mv3AddStatus(ally,'shield',2);const log=$('battleLog');if(log)log.textContent+=`\n💧 ${spec(dragon(ally.uid).species).name}を ${gained} 回復！`;mv3RenderBattleUnits();updateBattle();save(true);}return result;}
  const validTargets=battle.enemies.map((e,i)=>e.hp>0?i:-1).filter(i=>i>=0);const before=battle.enemies.map(e=>e.hp);
  const stat=spec(d.species);let atkBonus=0;for(const el of dragonElements(d))atkBonus+=(elementBonus[el]?.[1]||0);const savedAtk=stat.atk;stat.atk=Number(savedAtk)+atkBonus;
- if(element==='業火'||element==='雷電'){const factor=element==='雷電'?.42:.32;for(let i=0;i<battle.enemies.length;i++){const e=battle.enemies[i];if(i!==targetIndex&&e.hp>0){e.hp=Math.max(0,e.hp-Math.max(1,Math.round(finalStats(d).atk*factor)));if(element==='業火')mv3AddStatus(e,'burn',2,Math.max(2,finalStats(d).atk*.08));else mv3AddStatus(e,'stun',1);}}}
+ if(useSkill&&(element==='業火'||element==='雷電')){const factor=element==='雷電'?.42:.32;for(let i=0;i<battle.enemies.length;i++){const e=battle.enemies[i];if(i!==targetIndex&&e.hp>0){e.hp=Math.max(0,e.hp-Math.max(1,Math.round(finalStats(d).atk*factor)));if(element==='業火')mv3AddStatus(e,'burn',2,Math.max(2,finalStats(d).atk*.08));else mv3AddStatus(e,'stun',1);}}}
  let result;try{result=oldBattleTurn(useSkill,element,forcedUid,targetIndex);}finally{stat.atk=savedAtk;}
  if(!battle||!Array.isArray(battle.enemies))return result;
  if(element==='業火'||element==='雷電'){const log=$('battleLog');if(log)log.textContent+=`\n${element==='業火'?'🔥 火輪が周囲へ広がった！':'⚡ 雷撃が敵陣を貫いた！'}`;}
  const base=finalStats(d),alive=battle.enemies.map((e,i)=>e.hp>0?i:-1).filter(i=>i>=0);
- if(element==='旋風'){for(const e of battle.enemies)if(e.hp>0)mv3AddStatus(e,'weaken',2,base.atk*.16);}
- if(element==='大地'){for(const e of battle.enemies)if(e.hp>0)mv3AddStatus(e,'weaken',3,base.atk*.25);}
- if(element==='植物'){const e=battle.enemies[targetIndex];if(e&&e.hp>0)mv3AddStatus(e,'poison',4,Math.max(3,base.atk*.2));}
- if(element==='業火'||element==='雷電'||element==='旋風'||element==='大地'||element==='植物'){
+ if(useSkill&&element==='旋風'){for(const e of battle.enemies)if(e.hp>0)mv3AddStatus(e,'weaken',2,base.atk*.16);}
+ if(useSkill&&element==='大地'){for(const e of battle.enemies)if(e.hp>0)mv3AddStatus(e,'weaken',3,base.atk*.25);}
+ if(useSkill&&element==='植物'){const e=battle.enemies[targetIndex];if(e&&e.hp>0)mv3AddStatus(e,'poison',4,Math.max(3,base.atk*.2));}
+ if(useSkill&&(element==='業火'||element==='雷電'||element==='旋風'||element==='大地'||element==='植物')){
    battle.enemies.forEach((e,i)=>{if(e.hp<=0&&before[i]>0)e.hp=0;});
    if(battle.enemies.every(e=>e.hp<=0)&&!battle.done){const log=[];mv3FinishVictory(log,'属性スキルで敵軍を撃破！');}
    else{mv3RenderBattleUnits();updateBattle();save(true);}

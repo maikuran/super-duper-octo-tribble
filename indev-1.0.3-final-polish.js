@@ -1,74 +1,54 @@
-/* Indev1.0.3 final interaction pass. Keeps version and project/archive names unchanged. */
+/* Indev1.0.3 final polish. Hand-authored SVG dragons; functional academy cards;
+   damage-only basic attacks; icon-only elemental actions; stable energy display. */
 (()=>{'use strict';
-const VERSION='Indev1.0.3';
-const $=id=>document.getElementById(id);
-const iconFile={'業火':'fire','清流':'water','植物':'plant','旋風':'wind','雷電':'lightning','大地':'earth','ボイド':'void','金剛':'adamant'};
-const iconButton=(el)=>{const img=document.createElement('img');img.src=`assets/elements/${iconFile[el]||'fire'}-sigil.png`;img.alt='';img.draggable=false;img.width=30;img.height=30;return img;};
+const $=id=>document.getElementById(id),oldDragonSVG=window.dragonSVG;
+const safe=s=>String(s??'').replace(/[^a-zA-Z0-9_-]/g,'-');
+const valid=c=>typeof c==='string'&&/^#[0-9a-f]{3,8}$/i.test(c)?c:null;
+const hash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const ec={業火:['#f4a34f','#a9342c','#ffe0a2'],清流:['#7dd7e9','#2874a4','#d7f8ff'],水流:['#7dd7e9','#2874a4','#d7f8ff'],植物:['#8bc879','#39764a','#e3f0a9'],自然:['#8bc879','#39764a','#e3f0a9'],旋風:['#c4e4d9','#5d9d9a','#f0fff3'],雷電:['#f6d76a','#8a6db8','#fff4b2'],大地:['#b78b62','#6d4c39','#e8c99a'],岩石:['#b78b62','#6d4c39','#e8c99a'],ボイド:['#a88be0','#39275f','#e5d5ff'],金剛:['#c4cbd2','#657789','#f5fbff']};
+const wings=[
+'M178 119Q187 65 245 30Q239 59 278 48Q268 78 316 84Q283 101 292 132Q253 122 220 151Z',
+'M178 119Q193 67 244 25Q252 62 280 69Q271 92 310 111Q275 115 260 149Q220 137 204 154Z',
+'M178 119Q197 75 247 37Q241 78 285 91Q256 111 267 151Q226 137 205 157Z',
+'M178 119L224 49 247 12 258 62 298 38 281 91 326 107 273 126 262 161 218 151Z',
+'M178 119Q205 63 262 32Q245 73 292 66Q270 100 304 121Q260 115 248 158Q216 139 205 157Z',
+'M178 119Q198 80 232 39Q229 77 262 82Q248 108 276 119Q246 128 243 156Q211 140 203 157Z',
+'M178 119Q185 58 242 19Q237 65 270 57Q264 94 317 91Q279 114 286 147Q240 132 218 157Z',
+'M178 119Q202 57 255 40L239 82 289 69 262 111 301 135 250 131 222 160Z'];
+const tails=['M126 158Q92 172 66 195Q38 214 17 197Q29 230 66 219Q104 208 151 178Z','M126 158Q91 180 59 198Q33 212 12 203Q25 226 60 218Q103 208 151 178Z','M126 158Q92 169 69 188Q41 204 20 188Q30 221 69 211Q107 200 151 178Z','M126 158Q89 181 63 206Q39 226 18 217Q38 239 76 218Q112 197 151 178Z'];
+function vectorDragon(d,uid='dragon'){
+ if(!d?.species||d.species==='eclipsor')return oldDragonSVG?oldDragonSVG.apply(this,arguments):'🐉';
+ let s;try{s=typeof spec==='function'?spec(d.species):null}catch(_){s=null}if(!s)return oldDragonSVG?oldDragonSVG.apply(this,arguments):'🐉';
+ const h=hash(d.species),id=safe(`${d.species}-${uid}`),el=s.element||'旋風',p=ec[el]||ec.旋風,cs=Array.isArray(s.colors)?s.colors:[];
+ const a=valid(cs[0])||valid(s.color)||p[0],b=valid(cs[1])||p[1],c=valid(cs[2])||p[2],belly=valid(cs[3])||'#f2e5c7';
+ const wi=(h>>>2)%wings.length,tail=(h>>>7)%tails.length,headX=240+(h%13),headY=67+((h>>>5)%16),snout=12+((h>>>10)%17),spikes=4+((h>>>15)%5);
+ const wing=`<g transform="translate(40 30) scale(.75)" stroke="${b}" stroke-width="4" stroke-linejoin="round"><path d="${wings[wi]}" fill="url(#${id}-wing)"/><path d="${wings[wi]}" transform="translate(360 0) scale(-1 1)" fill="url(#${id}-wing)" opacity=".48"/><path d="M178 119L245 30M178 119L316 84M178 119L292 132M182 122L224 80" fill="none" stroke="${c}" stroke-width="2.5" opacity=".7"/></g>`;
+ const tailEnd=d.species==='star_king_void'?`<path d="M17 201 4 184 27 190 16 166 43 185 60 174 56 207 36 224Z" fill="${c}" stroke="${b}" stroke-width="4"/><path d="m32 181 4 8 9 3-9 3-4 9-3-9-9-3 9-3Z" fill="${belly}"/>`:(h%4===0)?`<path d="M20 197Q2 181 9 159Q29 168 42 188Q50 167 68 165Q66 194 47 211Z" fill="${c}" stroke="${b}" stroke-width="4"/>`:(h%4===1)?`<path d="M17 202 4 184 26 188 10 166 43 183 55 210Z" fill="${c}" stroke="${b}" stroke-width="4"/>`:(h%4===2)?`<path d="M16 203Q4 184 15 163Q34 174 40 193Q57 179 67 187Q62 211 39 218Z" fill="${c}" stroke="${b}" stroke-width="4"/>`:`<path d="m17 205 4-28 17 15 19-24 3 34-24 20Z" fill="${c}" stroke="${b}" stroke-width="4"/>`;
+ const bodyKind=(h>>>19)%5;
+ const legs=bodyKind===1?`<g fill="url(#${id}-body)" stroke="${b}" stroke-width="4" stroke-linejoin="round"><path d="M135 157Q125 178 142 192L135 213Q138 224 153 220L170 205Q174 192 160 177L170 160Z"/><path d="M211 154Q225 174 216 190L228 210Q234 221 246 214L254 197Q251 182 232 168L231 151Z"/></g><g stroke="${c}" stroke-width="3" stroke-linecap="round"><path d="m140 218-6 7m15-7-1 8m94-12 5 8m-17-5 1 8"/></g>`:bodyKind===2?`<g fill="${c}" stroke="${b}" stroke-width="3"><path d="M132 159q-25 8-21 31 19-5 29-21Zm70 2q27 7 25 29-18-4-30-20Z"/></g>`:bodyKind===3?`<g fill="url(#${id}-body)" stroke="${b}" stroke-width="5" stroke-linejoin="round"><path d="M102 158Q83 174 89 193L75 214Q76 228 95 226L122 211Q134 196 121 178L139 161Z"/><path d="M143 169Q130 187 139 204L128 224Q132 237 151 231L175 215Q182 199 166 181L176 165Z"/><path d="M204 164Q222 180 214 199L228 219Q234 231 251 223L258 205Q254 187 235 171L220 158Z"/><path d="M234 151Q254 166 249 187L264 204Q270 217 286 208L288 190Q280 173 260 159Z"/></g>`:bodyKind===4?`<g fill="url(#${id}-body)" stroke="${b}" stroke-width="4" stroke-linejoin="round"><path d="M148 163Q140 183 151 203L143 225Q147 234 159 228L171 207Q176 191 166 173Z"/><path d="M208 160Q220 180 213 202L224 225Q232 233 242 224L242 204Q236 184 223 167Z"/></g><g stroke="${c}" stroke-width="3" stroke-linecap="round"><path d="m148 229-8 7m17-7 1 8m68-8-1 8m14-9 7 7"/></g>`:`<g fill="url(#${id}-body)" stroke="${b}" stroke-width="4" stroke-linejoin="round"><path d="M112 158Q96 171 100 188L87 207Q83 217 97 219L119 211Q129 201 123 184L139 166Z"/><path d="M145 167Q137 183 143 197L136 214Q136 223 149 222L167 211Q174 201 165 184L174 166Z"/><path d="M202 160Q214 174 210 190L221 208Q225 219 211 220L190 211Q183 200 190 183L182 166Z"/><path d="M228 150Q244 164 239 181L250 198Q254 209 241 212L220 202Q213 192 219 176L207 160Z"/></g>`;
+ const body=bodyKind===0?`<path d="M93 145Q101 112 145 111Q166 91 213 116Q252 132 251 155Q245 181 203 184Q151 193 112 171Q91 162 93 145Z" fill="url(#${id}-body)" stroke="${b}" stroke-width="5"/><path d="M112 151Q149 135 188 145Q220 149 232 163Q207 184 166 180Q130 177 112 151Z" fill="url(#${id}-belly)" opacity=".92" stroke="${b}" stroke-width="2"/>`:bodyKind===1?`<path d="M98 146Q122 119 159 121Q207 111 250 146Q239 177 193 184Q137 184 98 146Z" fill="url(#${id}-body)" stroke="${b}" stroke-width="5"/><path d="M127 151Q167 135 211 149Q231 158 235 165Q195 184 154 171Z" fill="url(#${id}-belly)" stroke="${b}" stroke-width="2"/>`:bodyKind===2?`<path d="M100 151Q127 122 160 132Q190 145 217 132Q244 117 263 139Q251 163 226 160Q193 155 173 177Q141 194 115 172Z" fill="url(#${id}-body)" stroke="${b}" stroke-width="4"/><path d="M124 157Q159 142 191 153Q215 160 230 153Q204 181 164 176Z" fill="url(#${id}-belly)" stroke="${b}" stroke-width="2"/>`:bodyKind===3?`<path d="M76 146Q92 108 145 108Q190 88 240 120Q275 146 248 177Q214 202 153 188Q92 184 76 146Z" fill="url(#${id}-body)" stroke="${b}" stroke-width="6"/><path d="M98 153Q144 133 191 146Q226 151 240 166Q203 192 151 177Q119 172 98 153Z" fill="url(#${id}-belly)" stroke="${b}" stroke-width="2"/>`:`<path d="M116 142Q131 107 174 115Q213 98 243 135Q260 161 230 179Q186 195 143 171Z" fill="url(#${id}-body)" stroke="${b}" stroke-width="4"/><path d="M136 150Q172 130 211 148Q231 158 234 166Q193 185 155 171Z" fill="url(#${id}-belly)" stroke="${b}" stroke-width="2"/>`;
 
-// Star King is a three-element dragon: Void, Lightning and Adamant.
-try{
- const s=species?.find(x=>x.id==='star_king_void');
- if(s){s.element='ボイド';s.elements=['ボイド','雷電','金剛'];s.hp=Math.max(1,Number(s.hp)||158);s.atk=Math.max(1,Number(s.atk)||28);s.shape='Winged';s.shapeType='Winged';s.bodyType='Winged';s.flight=true;}
- for(const d of state?.dragons||[])if(d.species==='star_king_void'){d.elements=['ボイド','雷電','金剛'];d.flight=true;d.shape='Winged';}
- if(typeof save==='function')save(true);
-}catch(e){console.warn('[Indev1.0.3] Star King element migration',e);}
-
-// Academy: keep the real cost/level/temple checks, but make the control tappable.
-// The previous disabled attribute swallowed touch/click events before the helpful validation ran.
-const academy=$('skillTrees');
-if(academy){
- const unlockTap=()=>{const b=$('p102LearnSkill');if(!b)return;b.disabled=false;b.removeAttribute('disabled');b.setAttribute('aria-disabled','false');b.style.pointerEvents='auto';b.style.touchAction='manipulation';};
- const mo=new MutationObserver(unlockTap);mo.observe(academy,{childList:true,subtree:true});unlockTap();
- academy.addEventListener('click',e=>{const b=e.target.closest('#p102LearnSkill');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const handler=b.onclick;if(typeof handler==='function')handler.call(b,e);},true);
+ const neck=`<path d="M205 146Q218 132 ${headX-3} ${headY+24}Q${headX+1} ${headY+4} ${headX+9} ${headY-13}Q${headX+22} ${headY-24} ${headX+36} ${headY-13}Q${headX+17} ${headY+3} ${headX+23} ${headY+27}Q228 142 219 159Z" fill="url(#${id}-body)" stroke="${b}" stroke-width="5"/><path d="M${headX+9} ${headY-5}q-2 18 8 31" stroke="${belly}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+ const hornData=[`M${headX+8} ${headY-16}q-23 -30 -10 -42q7 20 23 24M${headX+25} ${headY-15}q22 -31 10 -43q-7 19 -22 25`,`M${headX+8} ${headY-16}q-30 -17 -23 -36q13 13 29 19M${headX+24} ${headY-15}q30 -18 23 -37q-13 14 -29 20`,`M${headX+9} ${headY-16}l-8 -34 23 23 12 -28 3 39`,`M${headX+8} ${headY-16}q-15 -34 2 -40q2 24 16 29M${headX+24} ${headY-15}q15 -34 -2 -40q-2 24 -16 29`,`M${headX+8} ${headY-16}q-26 -22 -12 -39q10 20 25 24M${headX+24} ${headY-15}q26 -22 12 -39q-10 20 -25 24`,`M${headX+8} ${headY-16}l-25 -26 31 14 19 -25 -3 36`][(h>>>12)%6];
+ const horns=`<path d="${hornData}" fill="none" stroke="${b}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const head=`<path d="M${headX+17} ${headY-18}Q${headX+28} ${headY-36} ${headX+52} ${headY-28}Q${headX+66} ${headY-22} ${headX+67+snout} ${headY-12}Q${headX+72+snout} ${headY-4} ${headX+60} ${headY+1}L${headX+27} ${headY+5}Q${headX+9} ${headY-2} ${headX+17} ${headY-18}Z" fill="url(#${id}-body)" stroke="${b}" stroke-width="4"/><path d="M${headX+44} ${headY-2}q20 9 35 2q-7 13-30 10" fill="${belly}" stroke="${b}" stroke-width="2"/><circle cx="${headX+47}" cy="${headY-18}" r="4.3" fill="#fff6c9"/><circle cx="${headX+48}" cy="${headY-18}" r="2.1" fill="#1c2630"/>${horns}`;
+ const crest=Array.from({length:spikes},(_,i)=>{const x=126+i*17,y=111-Math.sin(i/(spikes-1)*Math.PI)*8;return `<path d="M${x} ${y+5}q-7 -17 2 -25q8 14 5 25Z" fill="${i%2?c:b}" stroke="${b}" stroke-width="2"/>`}).join('');
+ const ornament=el==='ボイド'?`<path d="m173 115 6-16 6 16 17 2-13 11 4 16-14-9-14 9 4-16-13-11Z" fill="${c}" stroke="${b}" stroke-width="2"/>`:el==='雷電'?`<path d="m151 118 17-30-1 22 18-13-20 35 2-22Z" fill="${c}" stroke="${b}" stroke-width="2"/>`:['植物','自然'].includes(el)?`<path d="M153 120q-25-26-5-42q16 13 15 31q13-22 31-19q-8 28-29 37Z" fill="${c}" stroke="${b}" stroke-width="3"/>`:el==='業火'?`<path d="M151 120q-18-25-4-40q2 19 17 22q-3-25 15-35q-3 27 12 38l-22 23Z" fill="${c}" stroke="${b}" stroke-width="3"/>`:el==='旋風'?`<path d="M149 118q-16-19 2-36q-2 18 12 20q-2-18 12-29q-3 26 8 38l-18 16Z" fill="${c}" stroke="${b}" stroke-width="3"/>`:`<path d="m151 119 13-26 14 23 17-18 1 31-22 12Z" fill="${c}" stroke="${b}" stroke-width="3"/>`;
+ const dorsal=Array.from({length:4},(_,i)=>`<path d="M${139+i*18} 118q-5-15 4-24q9 12 7 25Z" fill="${i%2?c:b}" stroke="${b}" stroke-width="2"/>`).join('');
+ const star=el==='ボイド'?`<g fill="${c}"><path d="m178 52 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/><circle cx="298" cy="55" r="3"/><circle cx="66" cy="95" r="2.5"/></g>`:'';const royalRing=d.species==='star_king_void'?`<ellipse cx="178" cy="151" rx="47" ry="19" transform="rotate(-18 178 151)" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="5 5"/><path d="m178 121 5 11 12 2-9 8 3 12-11-6-11 6 3-12-9-8 12-2Z" fill="${c}" stroke="${b}" stroke-width="2"/>`:'';
+ return `<div class="dragon-rig dragon-vector species-${safe(d.species)}" role="img" aria-label="${String(s.name||d.species).replace(/[&<>"']/g,'')}"><svg viewBox="0 0 360 250" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="${id}-body" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="${c}"/><stop offset=".32" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="${id}-wing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c}"/><stop offset=".48" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><linearGradient id="${id}-belly" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${belly}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>${wing}<path d="${tails[tail]}" fill="url(#${id}-body)" stroke="${b}" stroke-width="5"/>${tailEnd}${body}${legs}${crest}${neck}${head}${ornament}${dorsal}${star}${royalRing}<ellipse cx="178" cy="231" rx="112" ry="8" fill="#17251d" opacity=".12"/></svg></div>`;
 }
-const arena=$('mv31Arena');
-if(arena){
- const sync=()=>{
-  const teams=arena.querySelector('.mv31-teams');if(teams){teams.classList.add('battle-arena');teams.querySelectorAll('.mv31-team').forEach(t=>t.classList.add('fighter'));}
-  arena.querySelectorAll('.mv31-unit').forEach(u=>{u.classList.add('battle-unit');u.querySelector('.mv31-unit-art')?.classList.add('fighter-art');});
-  arena.querySelector('.mv31-actions')?.classList.add('battle-controls');
-  arena.querySelectorAll('[data-mv31-skill]').forEach(b=>{const el=b.dataset.mv31Skill;if(!b.querySelector("img"))b.replaceChildren(iconButton(el));b.title=`${el}スキル`;b.setAttribute('aria-label',`${el}スキル`);});
- };
- new MutationObserver(sync).observe(arena,{childList:true,subtree:true});sync();
-}
+window.dragonSVG=vectorDragon;try{dragonSVG=vectorDragon}catch(_){}
 
-// Expedition attack controls: attribute sigils only, no redundant text labels.
-const baseRender=window.renderBattleSkills;
-if(typeof baseRender==='function'){
- const wrapped=function(){const out=baseRender.apply(this,arguments);const dock=$('battleSkillDock');if(!dock)return out;
-  dock.querySelectorAll('.element-drag,[data-element]').forEach(b=>{const el=b.dataset.element;if(!iconFile[el])return;b.replaceChildren(iconButton(el));b.title=`${el}属性攻撃`;b.setAttribute('aria-label',`${el}属性攻撃`);b.style.minWidth='48px';b.style.minHeight='48px';b.style.display='inline-grid';b.style.placeItems='center';b.style.touchAction='none';});
-  dock.querySelectorAll(".element-drag,[data-element]").forEach(b=>{const el=b.dataset.element;if(!el)return;b.onclick=()=>{const uid=Number(b.dataset.uid)||Number(b.closest("[data-uid]")?.dataset.uid);const d=typeof dragon==="function"?dragon(uid):null;if(!d||typeof battleTurn!=="function")return;const rank=Number(d.skillNodes?.[el]||0);const target=Array.isArray(battle?.enemies)?Math.max(0,battle.enemies.findIndex(x=>x.hp>0)):0;battleTurn(rank>0,el,uid,target);};});
-  return out;
- };
- window.renderBattleSkills=wrapped;try{renderBattleSkills=wrapped}catch(_){}
-}
+// Entire Academy rank description cards respond to taps, not only the footer button.
+const academyStyle=document.createElement('style');academyStyle.textContent=`.p102-rank-row{cursor:pointer;touch-action:manipulation;user-select:none}.p102-rank-row.available{outline:2px solid #86b999;outline-offset:-2px}.p102-rank-row:active{background:#eef6eb}.p102-rank-list{gap:5px}@media(min-width:980px){.p102-rank-list{grid-template-columns:repeat(2,minmax(0,1fr))}}.p102-skill-detail{padding:10px}.dragon-vector{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:visible}.dragon-vector svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 3px #17271d30)}`;document.head.appendChild(academyStyle);
 
-// A dragon with no learned skill still has a normal damaging attack.
-// The academy wrapper only blocks useSkill=true; useSkill=false remains the base attack path.
-if(typeof window.battleTurn==='function'){
- const baseTurn=window.battleTurn;
- const wrapped=function(useSkill=true,element=null,uid=null,targetIndex=0,...rest){
-  if(useSkill===false)return baseTurn.call(this,false,element,uid,targetIndex,...rest);
-  return baseTurn.call(this,useSkill,element,uid,targetIndex,...rest);
- };
- window.battleTurn=wrapped;try{battleTurn=wrapped}catch(_){}
-}
+function elementSvg(el){const p={業火:'<path d="M25 3C27 13 16 15 20 26c-5-3-7-8-6-13C5 22 7 39 19 44c13 5 25-5 22-18-1-6-5-10-10-15 1 8-2 10-5 12 1-8-1-14-1-20Z"/>',清流:'<path d="M24 3C18 13 8 23 8 31a16 16 0 0 0 32 0C40 23 30 13 24 3Zm-8 29c1 5 4 7 8 8"/>',水流:'<path d="M24 3C18 13 8 23 8 31a16 16 0 0 0 32 0C40 23 30 13 24 3Zm-8 29c1 5 4 7 8 8"/>',植物:'<path d="M40 7C20 7 8 15 8 29c0 8 6 13 13 11C35 36 40 21 40 7ZM12 39c8-10 14-15 24-25"/>',自然:'<path d="M40 7C20 7 8 15 8 29c0 8 6 13 13 11C35 36 40 21 40 7ZM12 39c8-10 14-15 24-25"/>',旋風:'<path d="M7 17h25c8 0 8-9 2-9-3 0-5 2-5 4M5 25h34c7 0 7 10 0 10-3 0-5-2-5-4M10 33h12"/>',雷電:'<path d="M28 3 10 27h12l-3 18 19-26H26l2-16Z"/>',大地:'<path d="m24 4 17 12-5 23H12L7 16 24 4Zm-8 14 8 7 9-7M24 25v14"/>',岩石:'<path d="m24 4 17 12-5 23H12L7 16 24 4Zm-8 14 8 7 9-7M24 25v14"/>',ボイド:'<path d="m24 3 5 13 14 2-10 9 3 14-12-7-12 7 3-14-10-9 14-2 5-13Zm0 13v13"/>',金剛:'<path d="M24 3 42 17 35 42H13L6 17 24 3Zm0 0v39M6 17h36"/>'};return `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${p[el]||p.ボイド}</g></svg>`}
+function invokeAttack(uid,el,targetIndex,rank){if(!battle||battle.done)return;if(Number(rank)>0){battleTurn(true,el,uid,targetIndex)}else battleTurn(false,el,uid,targetIndex)}
+function renderBattleSkillsPolished(){const dock=$('battleSkillDock');if(!dock||!battle)return;const living=(battle.team||[]).filter(x=>x.hp>0),active=living.find(x=>x.uid===battle.activeUid)||living[Math.max(0,Number(battle.active)||0)]||living[0];if(!active){dock.innerHTML='';return}const d=dragon(active.uid),sd=spec(d.species),elements=[...new Set([...(sd.elements||[]),sd.element,...(d.elements||[])])].filter(Boolean);const slots=$('enemyFighter')?.querySelectorAll('.enemy-slot')||[],firstTarget=Array.from(slots).findIndex((n,i)=>battle.enemies?.[i]?.hp>0);dock.innerHTML=`<div class="drag-instruction">${sd.name||'ドラゴン'} の属性攻撃</div><div class="battle-drag-team polished-element-team">${elements.map(el=>{const req=({業火:1,清流:1,植物:1,旋風:1,雷電:1,大地:1,ボイド:10,金剛:10}[el]||99),rank=Number(state.level||1)>=req?Number(d.skillNodes?.[el]||0):0;return `<button type="button" class="element-drag polished-element-drag" draggable="true" data-uid="${active.uid}" data-element="${el}" data-rank="${rank}" title="${el}${rank?' · スキルRank '+rank:' · 通常攻撃'}" aria-label="${el}攻撃">${elementSvg(el)}</button>`}).join('')}</div>`;dock.querySelectorAll('[data-element]').forEach(btn=>{btn.addEventListener('click',()=>invokeAttack(Number(btn.dataset.uid),btn.dataset.element,firstTarget,Number(btn.dataset.rank)));btn.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',JSON.stringify({uid:Number(btn.dataset.uid),element:btn.dataset.element,rank:Number(btn.dataset.rank)}));e.dataTransfer.effectAllowed='copy'})});slots.forEach((slot,i)=>{slot.ondragover=e=>{if(!battle.done)e.preventDefault()};slot.ondrop=e=>{e.preventDefault();try{const v=JSON.parse(e.dataTransfer.getData('text/plain'));invokeAttack(v.uid,v.element,i,v.rank)}catch(_){toast('属性攻撃に失敗しました')}}})}
+window.renderBattleSkills=renderBattleSkillsPolished;try{renderBattleSkills=renderBattleSkillsPolished}catch(_){}
 
-const style=document.createElement('style');style.id='indev103-final-polish-css';style.textContent=`
- #p102LearnSkill{display:inline-flex!important;align-items:center;justify-content:center;min-height:52px!important;min-width:180px!important;position:relative!important;z-index:40!important;pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
- #p102LearnSkill:disabled{opacity:1!important;filter:none!important}
- #skillTrees,.p102-skill-detail,.p102-skill-detail footer{position:relative;z-index:5;pointer-events:auto}
- #battleSkillDock .element-drag,#battleSkillDock [data-element],#mv31Actions [data-mv31-skill],#mv31Actions [data-mv31-basic]{width:50px!important;height:50px!important;min-width:50px!important;min-height:50px!important;padding:7px!important;display:inline-grid!important;place-items:center!important;border-radius:13px!important;touch-action:none!important}
- #battleSkillDock .element-drag img,#battleSkillDock [data-element] img,#mv31Actions [data-mv31-skill] img{width:34px!important;height:34px!important;object-fit:contain!important;pointer-events:none!important}
- #mv31Actions .mv31-action-icons{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
- #mv31Actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
- #mv31Arena .mv31-teams{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:12px!important;align-items:stretch!important}
- #mv31Arena .mv31-team-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
- #mv31Arena .mv31-unit{min-width:0!important;box-sizing:border-box!important;overflow:visible!important}
- #mv31Arena .mv31-unit-art{height:clamp(82px,14vh,132px)!important;overflow:visible!important}
- #mv31Arena .mv31-actions button{touch-action:manipulation!important;min-height:46px!important}
- @media(max-width:680px){#mv31Arena .mv31-teams{grid-template-columns:1fr!important}#mv31Arena .mv31-team-list{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
- `;document.head.appendChild(style);
-window.MV_INDEV_103_FINAL={version:VERSION,starKingElements:['ボイド','雷電','金剛'],instantHatchCost:'8 gems base + 8 per remaining hour',academyTapFix:true,arenaUsesExpeditionLayout:true,attributeButtonsIconOnly:true};
-console.info('[Indev1.0.3] final interaction and UI pass loaded; version unchanged.');
+// Existing and newly claimed Star Kings always have exactly these three attributes.
+try{const sp=spec('star_king_void');if(sp){sp.element='ボイド';sp.elements=['ボイド','旋風','雷電']}let changed=false;if(Array.isArray(state.dragons))state.dragons.filter(d=>d.species==='star_king_void').forEach(d=>{if(JSON.stringify(d.elements)!==JSON.stringify(['ボイド','旋風','雷電']))changed=true;d.element='ボイド';d.elements=['ボイド','旋風','雷電']});if(changed&&typeof save==='function')save(true)}catch(_){}
+window.MV103FinalPolish={version:'Indev1.0.3',starKingElements:['ボイド','旋風','雷電'],academyTapTargets:true,unlearnedAttack:'damage-only',iconOnlyAttackButtons:true,dragonVectorArt:true};
 })();

@@ -44,7 +44,7 @@
  // Dropping that button on ANY living ally activates one team-wide shield.
  const mv25BattleTurnCore=battleTurn;
  battleTurn=function(useSkill=true,element=null,forcedUid=null,targetIndex=0,allyTargetIndex=0,...rest){
-   if(element!=='金剛')return mv25BattleTurnCore.apply(this,arguments);
+   if(!useSkill||element!=='金剛')return mv25BattleTurnCore.apply(this,arguments);
    if(!battle||battle.done)return;
    const casterSlot=battle.team.find(x=>x.uid===Number(forcedUid));
    const caster=casterSlot&&dragon(casterSlot.uid);
