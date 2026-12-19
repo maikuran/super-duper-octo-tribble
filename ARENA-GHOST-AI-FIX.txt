@@ -1,5 +1,6 @@
 MEDIEVALVILLE - PLAYER GHOST AI ARENA FIX
 
+
 What changed
 - The current player's own profile is excluded; all other visible profiles with three valid dragons can be selected.
 - A listed opponent does not need to be online. Their saved three-dragon roster and levels are reconstructed locally and controlled by the arena AI.
