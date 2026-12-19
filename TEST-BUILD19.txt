@@ -4,6 +4,7 @@ Build 19 static checks
 - ZIP integrity: unzip -t passed
 - Runtime browser battle test: not performed
 
+
 Manual test:
 1. Start an expedition battle with three dragons.
 2. Drag a skill icon onto a living enemy.
