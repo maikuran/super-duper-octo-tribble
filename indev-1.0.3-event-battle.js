@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id), VERSION='Indev1.0.3';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // Trinkets: explicit 6% per defeated enemy; all eight elements can drop.
-const DROP_ELEMENTS=['業火','清流','植物','旋風','雷電','大地','ボイド','金剛'];
+const DROP_ELEMENTS=['業火','清流','植物','旋風','雷電','大地','ボイド','金剛','Prism'];
 window.mv4DropTrinkets=function(){
  if(typeof state==='undefined')return; state.trinkets=state.trinkets||{}; const drops=[];
  ((typeof battle!=='undefined'&&battle?.enemies)||[]).forEach(enemy=>{if(Math.random()<.06){const el=DROP_ELEMENTS.includes(enemy.element)?enemy.element:'業火';state.trinkets[el]=(Number(state.trinkets[el])||0)+1;drops.push(`${el}のトリンケット`);}});

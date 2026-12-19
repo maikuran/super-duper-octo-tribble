@@ -2,7 +2,7 @@
    and strict three-element Star King data. Loaded after every prior patch. */
 (()=>{'use strict';
 const VERSION='Indev1.0.3', $=id=>document.getElementById(id);
-const ATTR=['業火','清流','植物','旋風','雷電','大地','ボイド','金剛'];
+const ATTR=['業火','清流','植物','旋風','雷電','大地','ボイド','金剛','Prism'];
 const colors={業火:'#ef633d',清流:'#38a9d0',植物:'#63a85a',旋風:'#62aaa0',雷電:'#e5bd42',大地:'#a17b53',ボイド:'#9874d2',金剛:'#7c9fa9'};
 const paths={
 業火:'<path d="M25 3C27 13 16 15 20 26c-5-3-7-8-6-13C5 22 7 39 19 44c13 5 25-5 22-18-1-6-5-10-10-15 1 8-2 10-5 12 1-8-1-14-1-20Z"/>',

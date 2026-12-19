@@ -4,7 +4,7 @@
 (()=>{'use strict';
  const VERSION='Indev1.0.3';
  const $=id=>document.getElementById(id);
- const ELEMENTS=['業火','清流','植物','旋風','雷電','大地','ボイド','金剛'];
+ const ELEMENTS=['業火','清流','植物','旋風','雷電','大地','ボイド','金剛','Prism'];
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  document.title=`Medievalville · ${VERSION}`;
  document.documentElement.dataset.mvVersion=VERSION;
@@ -94,8 +94,8 @@
    window.renderBattleSkills=function(){oldRenderSkills.apply(this,arguments);const b=typeof battle!=='undefined'?battle:null;if(!b||b.done)return;const slot=b.team?.find(x=>x.uid===b.activeUid&&x.hp>0),d=slot&&dragon(slot.uid);if(!d)return;const host=$('battleSkillDock');if(!host)return;
      const own=spec(d.species),els=[...new Set([own.element,...(d.elements||[])])].filter(e=>ELEMENTS.includes(e));
      const row=host.querySelector('.element-drag-list');if(!row)return;
-     for(const el of els){let button=row.querySelector(`[data-element="${el}"]`);if(!button){const icon=({業火:'fire',清流:'water',植物:'plant',旋風:'wind',雷電:'lightning',大地:'earth',ボイド:'void',金剛:'adamant'})[el];button=document.createElement('button');button.type='button';button.className='element-drag';button.dataset.uid=String(d.uid);button.dataset.element=el;button.draggable=true;button.innerHTML=`<img src="assets/elements/${icon}-sigil.png" alt="">${el}で攻撃`;row.appendChild(button);button.addEventListener('click',()=>{if(Number(d.skillNodes?.[el]||0)<1){toast(`${el}スキルはアカデミーで習得してください`);return;}battleTurn(true,el,d.uid,Number(b.selectedTarget||0));});button.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',JSON.stringify({uid:d.uid,element:el}));e.dataTransfer.effectAllowed='copy';});}
-       const rank=Number(d.skillNodes?.[el]||0);button.disabled=rank<1||Number(state.level)<({ボイド:10,金剛:10}[el]||1);button.title=rank?`${el} Rank ${rank}/10`:'アカデミーでスキルポイントを使いRank 1を習得';
+     for(const el of els){let button=row.querySelector(`[data-element="${el}"]`);if(!button){const icon=({業火:'fire',清流:'water',植物:'plant',旋風:'wind',雷電:'lightning',大地:'earth',ボイド:'void',金剛:'adamant',Prism:'prism'})[el];button=document.createElement('button');button.type='button';button.className='element-drag';button.dataset.uid=String(d.uid);button.dataset.element=el;button.draggable=true;button.innerHTML=`<img src="assets/elements/${icon}-sigil.${el==='Prism'?'svg':'png'}" alt="">${el}で攻撃`;row.appendChild(button);button.addEventListener('click',()=>{if(Number(d.skillNodes?.[el]||0)<1){toast(`${el}スキルはアカデミーで習得してください`);return;}battleTurn(true,el,d.uid,Number(b.selectedTarget||0));});button.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',JSON.stringify({uid:d.uid,element:el}));e.dataTransfer.effectAllowed='copy';});}
+       const rank=Number(d.skillNodes?.[el]||0);button.disabled=rank<1||Number(state.level)<({ボイド:10,金剛:10,Prism:10}[el]||1);button.title=rank?`${el} Rank ${rank}/10`:'アカデミーでスキルポイントを使いRank 1を習得';
      }
    };
    try{renderBattleSkills=window.renderBattleSkills}catch(_){}
