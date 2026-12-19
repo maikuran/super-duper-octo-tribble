@@ -73,7 +73,7 @@
   mv5EnergyMarkup=mv11EnergyMarkup;mv5RenderEnergy=mv11RenderEnergy;mv7RenderEnergy=mv11RenderEnergy;
 
   // Egg costs scale with the original incubation duration; instant hatch scales with remaining time.
-  function mv11InstantHatchCost(egg){const left=Math.max(0,Number(egg.readyAt||0)-Date.now());return Math.max(3,3+Math.ceil(left/3600000*3));}
+  function mv11InstantHatchCost(egg){const left=Math.max(0,Number(egg.readyAt||0)-Date.now());return Math.max(8,8+Math.ceil(left/3600000*8));}
   const mv11HatchCore=hatch;
   hatch=function(id,instant=false){
     const egg=state.eggs.find(e=>String(e.id)===String(id));if(!egg){toast('卵が見つかりません');return;}

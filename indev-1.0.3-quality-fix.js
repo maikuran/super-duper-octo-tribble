@@ -29,7 +29,7 @@
  }
 
  // Star King is a true four-legged, long-necked winged dragon, not a humanoid idol.
- const star={id:'star_king_void',name:'スターキング',nameJa:'スターキング',nameEn:'Star King',element:'ボイド',elements:['ボイド'],colors:['#21163f','#7454bd','#d8c5ff','#f5eaff'],hp:158,atk:28,rate:2,breed:0,shape:'Winged',shapeType:'Winged',bodyType:'Winged',flight:true,desc:'星冠を戴く虚空の王竜。長い首としなやかな竜胴、四本の鉤爪、星雲を透かす巨大な翼膜を持つ。尾の星刃と肩の王冠飾り、胸の星核が夜空の光を集める。',descEn:'A regal Void dragon with a long serpentine neck, four clawed limbs, vast nebula wings, a bladed star-tail and a radiant chest core.'};
+ const star={id:'star_king_void',name:'スターキング',nameJa:'スターキング',nameEn:'Star King',element:'ボイド',elements:['ボイド','雷電','金剛'],colors:['#21163f','#7454bd','#d8c5ff','#f5eaff'],hp:158,atk:28,rate:2,breed:0,shape:'Winged',shapeType:'Winged',bodyType:'Winged',flight:true,desc:'星冠を戴く虚空の王竜。長い首としなやかな竜胴、四本の鉤爪、星雲を透かす巨大な翼膜を持つ。尾の星刃と肩の王冠飾り、胸の星核が夜空の光を集める。',descEn:'A regal Void dragon with a long serpentine neck, four clawed limbs, vast nebula wings, a bladed star-tail and a radiant chest core.'};
  if(typeof species!=='undefined'&&Array.isArray(species)){const old=species.find(x=>x.id===star.id);if(old)Object.assign(old,star);else species.push(star);}
  const originalDragonSVG=window.dragonSVG;
  window.dragonSVG=function(d,uid='dragon'){
@@ -149,7 +149,7 @@
  // Ensure the event reward's Star King grant stores the proper flight role and modestly superior stats.
  const oldGrantRender=window.mv31RenderHarvest;
  if(typeof oldGrantRender==='function'){
-   window.mv31RenderHarvest=function(){oldGrantRender.apply(this,arguments);const host=$('mv31HarvestRewards');if(!host)return;host.querySelectorAll('[data-mv103-claim="starKing"]').forEach(btn=>{const old=btn.onclick;btn.onclick=function(ev){if(old)old.call(this,ev);const d=state?.dragons?.find(x=>x.species==='star_king_void');if(d){d.shape='Winged';d.flight=true;d.elements=['ボイド'];d.hp=spec('star_king_void').hp;save(true);}};});};
+   window.mv31RenderHarvest=function(){oldGrantRender.apply(this,arguments);const host=$('mv31HarvestRewards');if(!host)return;host.querySelectorAll('[data-mv103-claim="starKing"]').forEach(btn=>{const old=btn.onclick;btn.onclick=function(ev){if(old)old.call(this,ev);const d=state?.dragons?.find(x=>x.species==='star_king_void');if(d){d.shape='Winged';d.flight=true;d.elements=['ボイド','雷電','金剛'];d.hp=spec('star_king_void').hp;save(true);}};});};
    try{mv31RenderHarvest=window.mv31RenderHarvest}catch(_){}
  }
  window.MV_INDEV_103_FIX={version:VERSION,starKing:'four-limbed winged dragon',elements:ELEMENTS,trinkets:true,expeditionVoid:true,stageMax:60,aiImages:false};
