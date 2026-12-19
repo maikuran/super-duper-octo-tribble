@@ -1,4 +1,4 @@
-MEDIEVALVILLE - PLAYER GHOST AI ARENA FIX
+MEDIEVALVILLE - PLAYER GHOST AI ARENA FIX 
 
 What changed
 - The current player's own profile is excluded; all other visible profiles with three valid dragons can be selected.
