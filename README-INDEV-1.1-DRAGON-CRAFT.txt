@@ -1,5 +1,6 @@
 MEDIEVALVILLE — Indev 1.1 Dragon Craft
 
+
 Visual implementation
 - No AI image generation is used. All new dragon forms are authored as inline SVG paths and CSS animation.
 - 48 species IDs have individual anatomy recipes. Each recipe selects body silhouette, wing silhouette, head silhouette and tail silhouette.
