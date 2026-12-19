@@ -1,5 +1,6 @@
 # Medievalville · Build 12
 
+
 ## Build 12 highlights
 
 - All 35 expedition stages use distinct three-dragon enemy formations.
