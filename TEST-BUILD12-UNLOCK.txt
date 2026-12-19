@@ -1,6 +1,5 @@
 Build12 stage-unlock repair verification
 
-
 Source diagnosis:
 - Stage progress depended on a battleTurn wrapper comparing state.wins.
 - The actual 3-vs-3 battle ends in mv3FinishVictory. Progress was not attached directly to that authoritative victory event, and the recorder relied on state.stage rather than the battle's captured stage.
