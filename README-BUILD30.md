@@ -1,5 +1,6 @@
 # Build 30 — Eclipsor signature art and GitHub account saves
 
+
 - Eclipsor receives its signature eclipse armor, crown, wing veins, orbiting shards, and crescent tail.
 - Player account profiles and encrypted account saves are stored separately in IndexedDB.
 - The account identity uses PBKDF2-SHA-256 and AES-GCM. Game-state JSON is encrypted before it is written to GitHub.
