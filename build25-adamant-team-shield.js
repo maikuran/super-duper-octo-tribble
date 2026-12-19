@@ -55,9 +55,10 @@
    const living=battle.team.filter(x=>x.hp>0);
    if(!living.length)return;
    const tier=Number(state.level||1)>=10?2:Number(state.level||1)>=5?1:0;
-   const duration=tier>=2?4:3;
+   const duration=tier>=2?4:2;
    const ratio=tier>=2?.62:.42;
-   living.forEach(ally=>{
+   const shieldTargets=tier>=2?[casterSlot]:living;
+   shieldTargets.forEach(ally=>{
      const amount=Math.round(ally.max*ratio);
      ally.gemShield=Math.max(Number(ally.gemShield||0),amount);
      ally.gemShieldTurns=Math.max(Number(ally.gemShieldTurns||0),duration);
@@ -65,7 +66,7 @@
    });
    const fx=document.createElement('img');fx.src='assets/effects/adamant-wave.gif';fx.className='element-burst mv6-wave mv25-team-wave';fx.alt='';
    $('myFighter')?.appendChild(fx);setTimeout(()=>fx.remove(),1600);
-   const log=[`${spec(caster.species).name}の金剛スキル「七晶結界」！ 味方全員に結晶シールドを展開！（各 ${Math.round(casterSlot.max*ratio)} 相当・${duration}ターン）`];
+   const log=[`${spec(caster.species).name}の金剛スキル「七晶結界」！ 味方に結晶シールドを展開！（各 ${Math.round(casterSlot.max*ratio)} 相当・${duration}ターン）`];
    mv3EnemyAction(log);
    if(battle.team.every(x=>x.hp<=0)){
      battle.done=true;battle.result='defeat';$('attackBtn').disabled=true;log.push('味方全員が戦闘不能。育成して再挑戦！');
