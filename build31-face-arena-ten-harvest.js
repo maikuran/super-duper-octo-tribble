@@ -28,7 +28,7 @@ const arena=$('panel-arena');
 if(arena&&!$('mv31Arena')){
  const host=document.createElement('section');host.id='mv31Arena';host.className='mv31-arena';
  host.innerHTML=`<div class="mv31-arena-top"><div><div class="mv31-arena-tag">MEDIEVALBASE · GHOST ARENA</div><h2>⚔️ プレイヤードラゴンAIアリーナ</h2><p>MEDIEVALBASEに保存された他プレイヤーの3体をAIが操作します。相手がオフラインでも挑戦できます。</p></div><span class="mv31-status" id="mv31OpponentStatus">対戦相手を検索中</span></div>
- <div class="mv31-harvest" id="mv31Harvest"><h3>🌾 Ten収穫祭</h3><p>12月1日 00:00 ～ 12月31日 23:59 開催</p><div id="mv31HarvestState"></div><div class="mv31-harvest-track" id="mv31HarvestRewards"></div></div>
+ <div class="mv31-harvest" id="mv31Harvest"><h3>🌾 Ten収穫祭</h3><p>12月1日 00:00 ～ 翌年1月7日 23:59 開催</p><div id="mv31HarvestState"></div><div class="mv31-harvest-track" id="mv31HarvestRewards"></div></div>
  <div class="mv31-arena-controls"><label>味方ドラゴン 1<select id="mv31Ally1"></select></label><label>味方ドラゴン 2<select id="mv31Ally2"></select></label><label>味方ドラゴン 3<select id="mv31Ally3"></select></label><label>対戦相手<select id="mv31Opponent"></select></label></div>
  <div class="mv31-opponent-note" id="mv31OpponentNote">MEDIEVALBASEに登録済みのプレイヤーチームを探します。相手がいない場合は遠征ステージのAIチームと対戦できます。</div>
  <div class="mv31-teams"><div class="mv31-team"><h3>🛡️ あなたのチーム</h3><div class="mv31-team-list" id="mv31AllyTeam"><small>ドラゴンを選択してください。</small></div></div><div class="mv31-vs">VS</div><div class="mv31-team"><h3>⚔️ AIチーム</h3><div class="mv31-team-list" id="mv31EnemyTeam"><small>対戦相手を選択してください。</small></div></div></div>
