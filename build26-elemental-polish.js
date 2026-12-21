@@ -79,74 +79,15 @@ if(typeof window.mv3StatusMarkup==='function'){
  try{mv3StatusMarkup=window.mv3StatusMarkup}catch(_){}
 }
 
-// Purpose-built elemental audio. The Adamant cast is a bright, unmistakable metal-on-crystal KAKIIN.
-let ac=null,master=null;
-function audio(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;if(!ac){ac=new C();master=ac.createGain();master.gain.value=.32;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume().catch(()=>{});const vol=Number(localStorage.getItem('mv18Volume')||70)/100;master.gain.setTargetAtTime(localStorage.getItem('mv18Mute')==='1'?0:.32*vol,ac.currentTime,.025);return ac;}
-function osc(freq,end,dur,type='sine',gain=.1,delay=0){const c=audio();if(!c)return;const t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);if(end)o.frequency.exponentialRampToValueAtTime(Math.max(25,end),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03);}
-function hiss(dur,gain,filter,frequency,delay=0){const c=audio();if(!c)return;const n=Math.max(1,Math.floor(c.sampleRate*dur)),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime+delay;s.buffer=b;f.type=filter;f.frequency.value=frequency;f.Q.value=1.1;g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(master);s.start(t);}
-const elementSound={
- '業火':()=>{hiss(.42,.18,'lowpass',780);osc(118,42,.42,'sawtooth',.10);osc(220,64,.25,'triangle',.07,.05);osc(640,190,.18,'sawtooth',.045,.08)},
- '清流':()=>{hiss(.34,.12,'bandpass',1450);osc(740,330,.38,'sine',.085);osc(1120,540,.32,'sine',.055,.09);osc(470,260,.24,'triangle',.04,.16)},
- '植物':()=>{hiss(.28,.09,'highpass',2300);osc(190,270,.22,'triangle',.09);osc(390,610,.3,'sine',.045,.08);osc(130,90,.18,'triangle',.035,.12)},
- '旋風':()=>{hiss(.48,.16,'bandpass',620);hiss(.26,.07,'highpass',1900,.08);osc(520,1050,.42,'sine',.055);osc(900,480,.25,'triangle',.03,.1)},
- '雷電':()=>{hiss(.12,.22,'highpass',2200);osc(1550,90,.16,'sawtooth',.085,.015);osc(860,180,.22,'square',.045,.08);osc(250,70,.3,'sine',.05,.03)},
- '大地':()=>{osc(82,35,.42,'sine',.15);hiss(.3,.15,'lowpass',310,.02);osc(155,52,.3,'triangle',.075,.06);osc(310,90,.18,'triangle',.035,.12)},
- 'ボイド':()=>{osc(190,34,.62,'sawtooth',.105);osc(880,130,.48,'sine',.075,.05);osc(1320,260,.5,'triangle',.035,.14);hiss(.35,.06,'lowpass',420,.08)},
- '金剛':()=>{ // metallic impact + ringing crystal overtones
-  osc(1680,1120,.62,'sine',.15);osc(2380,1640,.54,'triangle',.11,.008);osc(3120,2210,.42,'sine',.075,.018);osc(840,1260,.5,'triangle',.065,.035);hiss(.055,.12,'highpass',5200,.006);osc(560,560,.72,'sine',.035,.11);
- }
-};
-const baseTurn=window.battleTurn;
-if(typeof baseTurn==='function'){
- const wrapped=function(useSkill=true,element=null,...args){
-  const el=element||null;
-  if(useSkill&&elementSound[el]&&typeof battle!=='undefined'&&battle&&!battle.done){
-   const uid=Number(args[0]),caster=battle.team?.find(x=>x.uid===uid&&x.hp>0);
-   const owner=caster&&dragon(caster.uid),ownerEls=owner?[...(owner.elements||[]),spec(owner.species).element]:[];
-   const valid=caster&&Number(battle.activeUid)===uid&&(el!=='金剛'||ownerEls.includes('金剛'));
-   if(valid){/* Indev1.0.1 uses non-tonal foley audio instead of oscillator tones. */}
-  }
-  return baseTurn.apply(this,arguments);
- };
- wrapped.__mv26Audio=true;window.battleTurn=wrapped;try{battleTurn=wrapped}catch(_){}
-}
-
-// Each element has its own travelling beam silhouette; no generic orb or shared attack-wave GIF.
-const beamArt={
- '業火':{c:'#ff7138',w:13,body:'<path d="M0 60 C20 30 36 85 56 50 S82 31 100 60"/><path d="M0 60 C25 48 29 22 48 38 S76 76 100 55"/><path d="M0 66 C24 85 36 45 56 67 S82 82 100 62"/>'},
- '清流':{c:'#55dcf6',w:10,body:'<path d="M0 60 Q16 27 32 60 T64 60 T100 60"/><path d="M0 48 Q16 15 32 48 T64 48 T100 48"/><path d="M0 72 Q16 39 32 72 T64 72 T100 72"/>'},
- '植物':{c:'#9bdd63',w:8,body:'<path d="M0 60 C20 20 30 100 52 56 S80 20 100 60"/><path d="M23 45 Q13 18 3 24 Q5 42 23 45Z M48 68 Q62 92 72 81 Q69 64 48 68Z M78 43 Q91 18 99 28 Q96 45 78 43Z"/>'},
- '旋風':{c:'#c8fff0',w:6,body:'<path d="M0 44 C28 15 50 18 67 43 S87 67 100 35"/><path d="M0 60 C28 38 49 39 66 60 S88 81 100 54"/><path d="M0 76 C28 59 50 58 69 76 S88 90 100 70"/>'},
- '雷電':{c:'#ffe36a',w:7,body:'<path d="M0 60 L18 48 29 70 42 34 55 61 69 20 81 52 100 39"/><path d="M20 50 14 30 34 42 M58 60 52 82 73 68"/>'},
- '大地':{c:'#c99a68',w:5,body:'<path d="M0 60 18 43 30 66 46 37 62 65 78 45 100 60"/><path d="M18 44 24 24 36 40Z M60 64 69 85 80 53Z M83 45 92 26 99 54Z"/>'},
- 'ボイド':{c:'#bd8aff',w:8,body:'<path d="M0 60 C18 10 37 108 54 60 S83 12 100 60"/><path d="M0 45 C25 86 40 8 62 48 S84 95 100 42"/><path d="M0 75 C25 30 42 112 65 70 S87 25 100 76"/>'},
- '金剛':{c:'#dff8ff',w:6,body:'<path d="M0 60 20 38 34 60 50 25 66 60 82 39 100 60"/><path d="M18 60 32 76 50 60 68 76 84 60"/><path d="M50 25 56 47 50 60 44 47Z"/>'}
-};
-function fireBeam(pending,isEnemy=false){
- const src=isEnemy?document.querySelector(`#enemyFighter .enemy-slot[data-enemy="${Number(pending.targetIndex??0)}"] .battle-unit-art`):document.querySelector(`#myFighter .battle-ally[data-uid="${Number(pending.uid||battle?.activeUid)}"] .battle-unit-art`);
- const dst=isEnemy?document.querySelector(`#myFighter .battle-ally[data-uid="${Number(pending.uid)}"] .battle-unit-art`):document.querySelector(`#enemyFighter .enemy-slot[data-enemy="${Number(pending.targetIndex)}"] .battle-unit-art`);
- if(!src||!dst)return;
- const a=src.getBoundingClientRect(),b=dst.getBoundingClientRect(),sx=a.left+a.width*.66,sy=a.top+a.height*.48,tx=b.left+b.width*.48,ty=b.top+b.height*.44,dx=tx-sx,dy=ty-sy,len=Math.hypot(dx,dy),angle=Math.atan2(dy,dx)*180/Math.PI;
- const art=beamArt[pending.element]||beamArt['業火'];
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 100 120');svg.setAttribute('preserveAspectRatio','none');svg.classList.add('mv26-beam');svg.style.cssText=`left:${sx}px;top:${sy-60}px;width:${len}px;height:120px;transform:rotate(${angle}deg);--beam:${art.c};--beam-width:${art.w}px`;
- svg.innerHTML=`<defs><linearGradient id="mv26beamgrad" x1="0" x2="1"><stop stop-color="${art.c}" stop-opacity=".05"/><stop offset=".35" stop-color="#fff"/><stop offset=".7" stop-color="${art.c}"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient></defs><g class="mv26-beam-path" fill="none" stroke="url(#mv26beamgrad)" stroke-linecap="round" stroke-linejoin="round" stroke-width="${art.w}">${art.body}</g><g fill="${art.c}" stroke="#fff" stroke-width="1.3" opacity=".9"><path d="M98 60 91 52 100 60 91 68Z"/></g>`;
- document.body.appendChild(svg);setTimeout(()=>svg.remove(),560);
- const impact=document.createElement('i');impact.className='mv26-beam-impact';impact.style.cssText=`left:${tx}px;top:${ty}px;--beam:${art.c}`;document.body.appendChild(impact);setTimeout(()=>impact.remove(),650);
- dst.classList.add('mv26-element-hit');setTimeout(()=>dst.classList.remove('mv26-element-hit'),520);
-}
-if(typeof window.mv3PlayPendingBattleFx==='function'){
- window.mv3PlayPendingBattleFx=function(){if(typeof battle==='undefined'||!battle)return;const p=battle.pendingPlayerFx,e=battle.pendingEnemyFx;if(p){fireBeam(p,false);battle.pendingPlayerFx=null;}if(e){fireBeam(e,true);battle.pendingEnemyFx=null;}};
- try{mv3PlayPendingBattleFx=window.mv3PlayPendingBattleFx}catch(_){}
-}
+// All combat waves are handled by the canonical Indev1.0.5 layered SVG renderer.
 
 // The existing descriptions appear in dragon detail and codex; make sure both repaint after patch load.
 const css=document.createElement('style');css.textContent=`
 .mv26-status{display:inline-flex;align-items:center;gap:3px;margin:2px;padding:2px 4px;border-radius:7px;background:#10241dcc;border:1px solid #d5e5d255;box-shadow:0 2px 6px #071b1699;color:#fff;vertical-align:middle}.mv26-status svg{display:block;width:20px;height:20px;overflow:visible}.mv26-status small{font-size:9px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000}
-.mv26-beam{position:fixed;z-index:100030;pointer-events:none;overflow:visible;transform-origin:0 50%;filter:drop-shadow(0 0 5px var(--beam)) drop-shadow(0 0 12px var(--beam));animation:mv26-beam-fade .52s ease-out forwards}.mv26-beam-path{stroke-dasharray:135;stroke-dashoffset:135;animation:mv26-beam-draw .42s cubic-bezier(.16,.7,.22,1) forwards}.mv26-beam-path path:nth-child(2){animation-delay:.035s}.mv26-beam-impact{position:fixed;z-index:100031;width:32px;height:32px;border:2px solid var(--beam);border-radius:50%;pointer-events:none;box-shadow:0 0 18px var(--beam),inset 0 0 12px var(--beam);animation:mv26-impact .56s ease-out forwards}.mv26-beam-impact:after{content:'';position:absolute;inset:-9px;border:2px solid #fff;border-radius:50%;animation:mv26-impact .5s ease-out forwards}.mv26-element-hit{filter:brightness(1.8) drop-shadow(0 0 14px var(--beam))}.battle-ally .mv26-status[title*="金剛結晶障壁"]{background:linear-gradient(145deg,#15394cdd,#1e4e5acc);border-color:#c9f6ff;box-shadow:0 0 9px #a9e9ff88}
-@keyframes mv26-beam-draw{to{stroke-dashoffset:0}}@keyframes mv26-beam-fade{0%{opacity:.2}18%{opacity:1}100%{opacity:.1}}@keyframes mv26-impact{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(2.2)}}
+
 `;
 document.head.appendChild(css);
 try{if(typeof renderBook==='function')renderBook();if(typeof renderDetail==='function')renderDetail();if(typeof battle!=='undefined'&&battle){mv3RenderBattleUnits();renderBattleSkills();}}catch(e){console.warn('[Build26] refresh skipped',e)}
-window.MEDIEVALVILLE_BUILD26='elemental-sfx-distinct-svg-beams-complete-status-svg-texture-led-dragon-descriptions';
+window.MEDIEVALVILLE_BUILD26='elemental-status-svg-texture-led-dragon-descriptions';
 console.info('[Build26] elemental polish and texture-led dragon descriptions ready');
 })();

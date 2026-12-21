@@ -85,7 +85,7 @@ const oldRenderBattleSkills=renderBattleSkills;
 renderBattleSkills=function(){oldRenderBattleSkills();if(!battle||battle.done)return;const host=$('myFighter');if(!host)return;host.querySelectorAll('.battle-ally').forEach((node,i)=>{node.ondragover=e=>{try{const data=JSON.parse(e.dataTransfer.getData('text/plain')||'{}');if(data.element==='清流'&&battle.team[i]?.hp>0)e.preventDefault();}catch(_){}};node.ondrop=e=>{e.preventDefault();try{const data=JSON.parse(e.dataTransfer.getData('text/plain'));if(data.element==='清流')battleTurn(true,'清流',data.uid,-1,i);}catch(_){toast('回復対象を選べませんでした');}};});};
 
 // Launch a visible projectile toward the selected target after each player action.
-const oldPlayFx=mv3PlayPendingBattleFx;
+// Legacy projectile overlay removed; Indev1.0.5 owns all current battle waves.
 if(typeof oldPlayFx==='function')mv3PlayPendingBattleFx=function(){oldPlayFx();const pending=battle?.pendingPlayerFx;if(!pending)return;const source=$('myFighter')?.querySelector('.active-turn')||$('myFighter'),target=$('enemyFighter')?.querySelectorAll('.enemy-slot')[pending.targetIndex];if(!source||!target)return;const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),shot=document.createElement('i');shot.className='mv13-projectile';shot.style.setProperty('--fx-color',(iconMap[pending.element]||['','#fff'])[1]);shot.style.setProperty('--shot-x',`${b.left-a.left}px`);shot.style.setProperty('--shot-y',`${b.top-a.top}px`);source.appendChild(shot);target.classList.add('mv13-impact');setTimeout(()=>{shot.remove();target.classList.remove('mv13-impact');},550);};
 
 // The legacy remote marketplace is disabled. MEDIEVALBASE ghost arena is loaded later.

@@ -64,8 +64,7 @@
      ally.gemShieldTurns=Math.max(Number(ally.gemShieldTurns||0),duration);
      mv3AddStatus(ally,'adamantShield',duration,amount);
    });
-   const fx=document.createElement('img');fx.src='assets/effects/adamant-wave.gif';fx.className='element-burst mv6-wave mv25-team-wave';fx.alt='';
-   $('myFighter')?.appendChild(fx);setTimeout(()=>fx.remove(),1600);
+   const casterArt=$('myFighter')?.querySelector(`.battle-ally[data-uid="${Number(casterSlot.uid)}"] .battle-unit-art`),teamArt=$('myFighter');if(typeof window.mv105PlayWave==='function')window.mv105PlayWave('金剛',casterSlot.uid,0,casterArt,teamArt);
    const log=[`${spec(caster.species).name}の金剛スキル「七晶結界」！ 味方に結晶シールドを展開！（各 ${Math.round(casterSlot.max*ratio)} 相当・${duration}ターン）`];
    mv3EnemyAction(log);
    if(battle.team.every(x=>x.hp<=0)){

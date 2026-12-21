@@ -16,7 +16,8 @@ const elementPaths={
 '大地':'<path d="M50 5 L91 31 82 79 50 96 18 79 9 31Z" fill="currentColor" stroke="#f4dfbd" stroke-width="5"/><path d="M50 5 V96 M9 31 L91 79 M91 31 L18 79" stroke="#fff0d5" stroke-width="4" fill="none" opacity=".8"/>',
 '金剛':'<path d="M25 8 H75 L97 50 75 92 H25 L3 50Z" fill="currentColor" stroke="#f5f2ff" stroke-width="5"/><path d="M25 8 L50 50 75 8 M3 50 H97 M25 92 L50 50 75 92" fill="none" stroke="#fff" stroke-width="4"/>',
 'ボイド':'<circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="10"/><path d="M50 18 C34 30 38 43 50 50 C62 57 66 70 50 82 C73 73 81 54 65 42 C54 34 50 28 50 18Z" fill="currentColor"/><circle cx="50" cy="50" r="8" fill="#fff"/>'};
-const colors={'業火':'#ed7142','清流':'#46b7db','植物':'#77b85f','旋風':'#64c4bf','雷電':'#e8c64d','大地':'#b88b5b','金剛':'#b9a5e8','ボイド':'#a27be0'};
+const colors={'業火':'#ed7142','清流':'#46b7db','植物':'#77b85f','旋風':'#64c4bf','雷電':'#e8c64d','大地':'#b88b5b','金剛':'#b9a5e8','ボイド':'#a27be0','Prism':'#c17de8'};
+elementPaths.Prism='<path d="M50 4 69 31 96 40 72 59 64 94 50 73 36 94 28 59 4 40 31 31Z" fill="currentColor" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M50 4 50 73M31 31 72 59M69 31 28 59M4 40 96 40" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" opacity=".9"/>';
 function svgIcon(el,extra=''){const p=elementPaths[el]||elementPaths['金剛'],c=colors[el]||'#b9a5e8';return `<span class="mv29-element-icon ${extra}" title="${el}" aria-label="${el}" style="--element-color:${c}"><svg viewBox="0 0 100 100" role="img" aria-label="${el}" xmlns="http://www.w3.org/2000/svg">${p}</svg></span>`}
 // Add a species-specific crest/mantle/mark to the existing five-part PNG rig.
 const baseDragonSVG=window.dragonSVG;

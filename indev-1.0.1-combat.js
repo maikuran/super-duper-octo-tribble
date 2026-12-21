@@ -1,5 +1,4 @@
-/* Indev1.0.1 — GIF-based Void projectile, impact-before-enemy-turn combat,
-   non-tonal elemental foley, and legacy navigation cleanup. No AI imagery/audio. */
+/* Indev1.0.1 combat core — current SVG wave renderer for non-Void attacks; preserve the established Void effect. */
 (()=>{
  'use strict';
  const $=id=>document.getElementById(id);
@@ -55,32 +54,31 @@
   '雷電':()=>{noiseBurst({duration:.11,filter:'highpass',frequency:3200,gain:.2,decay:3,attack:.001});noiseBurst({duration:.82,filter:'lowpass',frequency:420,frequencyEnd:75,gain:.2,delay:.045,decay:.7,attack:.02});noiseBurst({duration:.18,filter:'bandpass',frequency:1150,gain:.07,delay:.13,frequencyEnd:250});},
   '大地':()=>{noiseBurst({duration:.92,filter:'lowpass',frequency:230,frequencyEnd:48,gain:.25,decay:.5,attack:.06});for(let i=0;i<5;i++)noiseBurst({duration:.13,filter:'bandpass',frequency:380+Math.random()*420,q:.65,gain:.07,delay:i*.055,decay:2});},
   'ボイド':()=>{noiseBurst({duration:.98,filter:'lowpass',frequency:260,frequencyEnd:42,gain:.2,decay:.48,attack:.08});noiseBurst({duration:.62,filter:'bandpass',frequency:740,q:.38,gain:.16,delay:.06,frequencyEnd:170,decay:.62,attack:.01});noiseBurst({duration:.24,filter:'highpass',frequency:2100,frequencyEnd:520,gain:.09,delay:.22,decay:1.2});},
-  '金剛':()=>{noiseBurst({duration:.12,filter:'highpass',frequency:4100,gain:.14,decay:2.8,attack:.001});noiseBurst({duration:.72,filter:'bandpass',frequency:1850,q:1.8,gain:.1,delay:.015,frequencyEnd:620,decay:.65});noiseBurst({duration:.4,filter:'highpass',frequency:5200,gain:.035,delay:.08,decay:1.4});}
+  '金剛':()=>{noiseBurst({duration:.12,filter:'highpass',frequency:4100,gain:.14,decay:2.8,attack:.001});noiseBurst({duration:.72,filter:'bandpass',frequency:1850,q:1.8,gain:.1,delay:.015,frequencyEnd:620,decay:.65});noiseBurst({duration:.4,filter:'highpass',frequency:5200,gain:.035,delay:.08,decay:1.4});},
+  'Prism':()=>{noiseBurst({duration:.46,filter:'highpass',frequency:2600,frequencyEnd:6200,gain:.035,decay:1.8});noiseBurst({duration:.58,filter:'bandpass',frequency:1450,frequencyEnd:520,gain:.055,delay:.035,decay:.7});}
  };
  function playFoley(el){try{(foley[el]||foley['業火'])()}catch(e){console.warn('[Indev1.0.1] foley unavailable',e)}}
 
  let attackBusy=false;
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  function center(el){if(!el)return null;const r=el.getBoundingClientRect();if(!r.width||!r.height)return null;return{x:r.left+r.width*.5,y:r.top+r.height*.48};}
- const ELEMENT_FX={
-  '業火':{waveSvg:'<defs><linearGradient id=fireCore x1=0 y1=0 x2=1 y2=0><stop stop-color="#ff4b16"/><stop offset=".5" stop-color="#fff1a0"/><stop offset="1" stop-color="#ff8b24"/></linearGradient></defs><path d="M12 54 C52 8 89 18 116 48 C146 80 182 82 226 35" fill="none" stroke="url(#fireCore)" stroke-width="19" stroke-linecap="round"/><path d="M24 62 Q67 22 103 51 Q145 86 207 44 M58 72 Q92 43 126 66 Q163 88 190 62" fill="none" stroke="#ffcf58" stroke-width="5" stroke-linecap="round"/><path d="M68 40l-9-18 21 10 9-21 8 28 M157 69l4-20 13 13 11-18 2 25" fill="none" stroke="#fff2b2" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>',impact:'assets/effects/fire-burst.gif',glow:'#ff7134',w:230,h:110,duration:980,hit:122,angle:0},
-  '清流':{waveSvg:'<defs><linearGradient id=waterCore x1=0 y1=0 x2=1 y2=0><stop stop-color="#38a9ff"/><stop offset=".5" stop-color="#e3ffff"/><stop offset="1" stop-color="#20d7d1"/></linearGradient></defs><path d="M8 53 C42 8 78 91 115 48 S184 13 232 54" fill="none" stroke="url(#waterCore)" stroke-width="17" stroke-linecap="round"/><path d="M16 72 C57 29 84 99 124 63 S185 37 223 70 M38 29 Q75 4 103 36 M146 29Q181 3 210 29" fill="none" stroke="#b9ffff" stroke-width="4" stroke-linecap="round"/><path d="M43 17q-8 12 0 17q8-5 0-17 M188 80q-8 12 0 17q8-5 0-17" fill="#b9ffff"/>',impact:'assets/effects/water-burst.gif',glow:'#4edaff',w:238,h:116,duration:1080,hit:132,angle:0},
-  '植物':{waveSvg:'<path d="M8 58 C50 6 76 96 116 47 S184 9 230 54" fill="none" stroke="#8bc84f" stroke-width="9" stroke-linecap="round"/><path d="M14 72Q61 35 95 63T222 67 M45 39Q77 13 103 44 M137 47Q169 20 199 40" fill="none" stroke="#c9f17d" stroke-width="4" stroke-linecap="round"/><g fill="#67b84a" stroke="#e1f5a1" stroke-width="2"><path d="M52 26Q23 4 22 32Q39 49 52 26Z M87 77Q65 57 62 83Q76 98 87 77Z M157 25Q147 1 172 8Q181 23 157 25Z M204 70Q188 49 181 75Q192 91 204 70Z"/></g><path d="M32 49l-7-11m66 29l-9-12m84-20l-7-11m55 36l-9-12" stroke="#e6f8ad" stroke-width="3"/>',impact:'assets/effects/plant-burst.gif',glow:'#8bd45c',w:224,h:118,duration:1120,hit:128,angle:0},
-  '旋風':{waveSvg:'<path d="M8 58C40 14 90 13 111 46C133 81 176 80 229 32" fill="none" stroke="#d8fff2" stroke-width="9" stroke-linecap="round"/><path d="M14 76C53 40 82 37 104 59C127 83 166 66 220 50 M37 35Q71 2 107 29 M139 28Q174 4 205 22" fill="none" stroke="#82d9c9" stroke-width="4" stroke-linecap="round"/><path d="M70 18q-12 19-29 20m110 39q14-18 32-20" fill="none" stroke="#f1fff9" stroke-width="3" stroke-linecap="round"/>',impact:'assets/effects/wind-burst.gif',glow:'#a9f3dc',w:248,h:92,duration:920,hit:120,angle:0},
-  '雷電':{waveSvg:'<path d="M17 57L66 42 85 14 102 50 132 30 151 57 224 39" fill="none" stroke="#f5eaff" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 57L66 42 85 14 102 50 132 30 151 57 224 39" fill="none" stroke="#a87bff" stroke-width="5" stroke-linejoin="round"/><path d="M88 46l-17 30m76-22l20 25m-48-29l-7-34" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',impact:'assets/effects/lightning-burst.gif',glow:'#e8d5ff',w:252,h:94,duration:760,hit:126,angle:0},
-  '大地':{waveSvg:'<g fill="#9a7550" stroke="#e5bd86" stroke-width="3" stroke-linejoin="round"><path d="M10 71L43 28 77 68Z"/><path d="M61 77L111 12 151 75Z"/><path d="M139 74L181 31 230 69Z"/></g><path d="M19 81Q67 64 109 83T221 79" fill="none" stroke="#d9b28a" stroke-width="7" stroke-linecap="round"/><path d="M44 28l17 24m52-40l17 31m55-12l17 22" stroke="#f3d3a4" stroke-width="3"/>',impact:'assets/effects/earth-burst.gif',glow:'#d3a16c',w:226,h:116,duration:1160,hit:132,angle:0},
-  'ボイド':{wave:'assets/effects/void-attack-wave.gif',impact:'assets/effects/void-burst.gif',glow:'#c13cff',w:280,h:112,duration:1200,hit:118,angle:0},
-  '金剛':{waveSvg:'<defs><linearGradient id=adamantCore x1=0 y1=0 x2=1 y2=1><stop stop-color="#f4ffff"/><stop offset=".5" stop-color="#9bd5ee"/><stop offset="1" stop-color="#6486bd"/></linearGradient></defs><g fill="url(#adamantCore)" stroke="#eaffff" stroke-width="2.5"><path d="M8 57L42 19 72 57 41 83Z"/><path d="M65 57L110 5 153 57 110 88Z"/><path d="M145 58L187 21 232 58 189 82Z"/></g><path d="M42 19L41 83m69-78v83m79-67v61" stroke="#fff" stroke-width="2" opacity=".8"/>',impact:'assets/effects/adamant-burst.gif',glow:'#c8e9ff',w:230,h:112,duration:1040,hit:126,angle:0}
+ const ELEMENT_FX={'ボイド':{wave:'assets/effects/void-attack-wave.gif',impact:'assets/effects/void-burst.gif',glow:'#c13cff',w:280,h:112,duration:1200,hit:118,angle:0}
  };
  function center(el){if(!el)return null;const r=el.getBoundingClientRect();if(!r.width||!r.height)return null;return{x:r.left+r.width*.5,y:r.top+r.height*.48};}
  async function playElementWave(uid,targetIndex,element){
-  const fx=ELEMENT_FX[element]||ELEMENT_FX['業火'];
   const source=document.querySelector(`#myFighter .battle-ally[data-uid="${Number(uid)}"] .battle-unit-art`)||document.querySelector(`#myFighter .battle-ally[data-uid="${Number(uid)}"]`);
   const target=document.querySelector(`#enemyFighter .enemy-slot[data-enemy="${Number(targetIndex)}"] .battle-unit-art`)||document.querySelector(`#enemyFighter .enemy-slot[data-enemy="${Number(targetIndex)}"]`);
+  if(element!=='ボイド'){
+   if(typeof window.mv105PlayWave==='function'){window.__MV105_PREPLAYED_ATTACK={element,uid:Number(uid),targetIndex:Number(targetIndex),at:Date.now()};window.mv105PlayWave(element,uid,targetIndex,source,target);}
+   else console.warn('[Indev1.0.1] current SVG wave renderer is unavailable; refusing legacy fallback for',element);
+   await sleep(660);
+   return;
+  }
+  const fx=ELEMENT_FX['ボイド'];
   const a=center(source),b=center(target);if(!a||!b){await sleep(fx.duration+120);return;}
   const dx=b.x-a.x,dy=b.y-a.y,angle=Math.atan2(dy,dx)*180/Math.PI;
-  const caster=source.closest('.battle-ally'),enemy=target.closest('.enemy-slot');caster?.classList.add('mv101-casting');
-  const wave=fx.waveSvg?document.createElementNS('http://www.w3.org/2000/svg','svg'):document.createElement('img');wave.classList.add('mv102-element-wave');if(fx.waveSvg){wave.setAttribute('viewBox','0 0 240 100');wave.setAttribute('aria-label',`${element} attribute attack wave`);wave.setAttribute('role','img');wave.innerHTML=fx.waveSvg;}else{wave.src=fx.wave;wave.alt=`${element} attribute attack wave`;wave.draggable=false;}
+  const caster=source?.closest('.battle-ally'),enemy=target?.closest('.enemy-slot');caster?.classList.add('mv101-casting');
+  const wave=document.createElement('img');wave.classList.add('mv102-element-wave');wave.src=fx.wave;wave.alt='ボイド属性攻撃';wave.draggable=false;
   wave.style.setProperty('--mv101-x',`${a.x}px`);wave.style.setProperty('--mv101-y',`${a.y}px`);wave.style.setProperty('--mv101-dx',`${dx}px`);wave.style.setProperty('--mv101-dy',`${dy}px`);wave.style.setProperty('--mv101-angle',`${angle}deg`);wave.style.setProperty('--mv102-glow',fx.glow);wave.style.setProperty('--mv102-width',`${fx.w}px`);wave.style.setProperty('--mv102-height',`${fx.h}px`);wave.style.setProperty('--mv102-duration',`${fx.duration}ms`);
   document.body.appendChild(wave);
   await new Promise(resolve=>{let done=false;const finish=()=>{if(done)return;done=true;wave.remove();resolve()};wave.addEventListener('animationend',finish,{once:true});setTimeout(finish,fx.duration+140)});
@@ -109,6 +107,6 @@
   wrapped.__mv101=true;window.battleTurn=wrapped;
   try{battleTurn=wrapped}catch(_){ }
  }
- window.MV_INDEV_102={version:VERSION,elements:Object.keys(ELEMENT_FX),effects:ELEMENT_FX,turnOrder:'projectile-impact-then-enemy-turn',audio:'elemental-non-tonal-foley',aiImages:false};
- console.info(`[${VERSION}] all eight elemental projectiles and delayed enemy turn installed; legacy tabs hidden.`);
+ window.MV_INDEV_102={version:VERSION,elements:['業火','清流','植物','旋風','雷電','大地','ボイド','金剛','Prism'],effects:'Indev1.0.5 layered SVG waves; established Void effect preserved',turnOrder:'projectile-impact-then-enemy-turn',audio:'elemental-non-tonal-foley',aiImages:false};
+ console.info(`[${VERSION}] canonical SVG wave renderer connected; established Void effect preserved.`);
 })();
