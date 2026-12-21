@@ -1,4 +1,4 @@
-/* Build15: active-dragon skill controls and reliable mouse/touch drag targeting. */
+/* Build15: active-dragon skill controls, reliable mouse/touch drag targeting, directional elemental wave beams. */
 (function(){
  'use strict';
  const glyph={業火:'✹',清流:'❖',植物:'❧',旋風:'➶',雷電:'ϟ',大地:'⬟',金剛:'⬡'};
@@ -7,13 +7,41 @@
  let pointerDrag=null;
  const $=id=>document.getElementById(id);
  function activeSlot(){return battle?.team?.find(x=>Number(x.uid)===Number(battle.activeUid)&&x.hp>0)||null;}
+ function beamPath(el,x1,y1,x2,y2){
+  const dx=x2-x1,dy=y2-y1,len=Math.max(1,Math.hypot(dx,dy)),nx=-dy/len,ny=dx/len;
+  const pt=(t,o=0)=>`${(x1+dx*t+nx*o).toFixed(1)},${(y1+dy*t+ny*o).toFixed(1)}`;
+  if(el==='業火')return `M${pt(0)} C${pt(.16,25)} ${pt(.22,-22)} ${pt(.38,4)} C${pt(.52,34)} ${pt(.64,-28)} ${pt(.78,5)} S${pt(.94,-8)} ${pt(1)}`;
+  if(el==='清流')return `M${pt(0)} C${pt(.18,-20)} ${pt(.28,20)} ${pt(.46,0)} S${pt(.73,-20)} ${pt(1)} M${pt(0,13)} Q${pt(.5,38)} ${pt(1,8)} M${pt(0,-13)} Q${pt(.5,-38)} ${pt(1,-8)}`;
+  if(el==='植物')return `M${pt(0)} C${pt(.18,-32)} ${pt(.24,32)} ${pt(.43,0)} S${pt(.72,-28)} ${pt(1)} M${pt(.12,8)} Q${pt(.25,55)} ${pt(.4,4)} Q${pt(.58,-42)} ${pt(.72,0)}`;
+  if(el==='旋風')return `M${pt(0,-22)} C${pt(.2,-48)} ${pt(.3,42)} ${pt(.52,0)} S${pt(.78,-44)} ${pt(1,0)} M${pt(0,22)} C${pt(.22,48)} ${pt(.38,-35)} ${pt(.6,0)} S${pt(.82,36)} ${pt(1,0)}`;
+  if(el==='雷電')return `M${pt(0)} L${pt(.18,-22)} L${pt(.31,16)} L${pt(.48,-29)} L${pt(.61,17)} L${pt(.78,-18)} L${pt(1)}`;
+  if(el==='大地')return `M${pt(0)} L${pt(.16,-17)} L${pt(.26,0)} L${pt(.38,-30)} L${pt(.5,0)} L${pt(.64,-22)} L${pt(.76,0)} L${pt(.88,-15)} L${pt(1)}`;
+  return `M${pt(0)} L${pt(.12,-15)} L${pt(.88,-15)} L${pt(1)} L${pt(.88,15)} L${pt(.12,15)} Z M${pt(.1)} L${pt(.88)}`;
+ }
+ function playWave(el,uid,targetIndex){
+  const source=document.querySelector(`#myFighter .battle-ally[data-uid="${uid}"] .battle-unit-art`)||$('#myFighter');
+  const target=document.querySelector(`#enemyFighter .enemy-slot[data-enemy="${targetIndex}"] .battle-unit-art`)||document.querySelector(`#enemyFighter .enemy-slot[data-enemy="${targetIndex}"]`);
+  if(!source||!target)return;
+  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
+  const x1=a.left+a.width*.55,y1=a.top+a.height*.5,x2=b.left+b.width*.48,y2=b.top+b.height*.5;
+  const dx=x2-x1,dy=y2-y1,angle=Math.atan2(dy,dx)*180/Math.PI;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox',`0 0 ${innerWidth} ${innerHeight}`);svg.setAttribute('width','100%');svg.setAttribute('height','100%');svg.classList.add('mv15-beam-overlay');
+  const defs=document.createElementNS(svg.namespaceURI,'defs'),filter=document.createElementNS(svg.namespaceURI,'filter');filter.setAttribute('id','mv15-glow');filter.innerHTML='<feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>';defs.appendChild(filter);svg.appendChild(defs);
+  const path=beamPath(el,x1,y1,x2,y2);
+  const back=document.createElementNS(svg.namespaceURI,'path');back.setAttribute('d',path);back.setAttribute('fill','none');back.setAttribute('stroke',color[el]||'#fff');back.setAttribute('stroke-width',el==='金剛'?24:19);back.setAttribute('stroke-linecap','round');back.setAttribute('stroke-linejoin','round');back.setAttribute('opacity','.5');back.setAttribute('filter','url(#mv15-glow)');
+  const core=document.createElementNS(svg.namespaceURI,'path');core.setAttribute('d',path);core.setAttribute('fill','none');core.setAttribute('stroke',el==='業火'?'#fff0a1':el==='清流'?'#e9ffff':el==='植物'?'#eaffbd':'#ffffff');core.setAttribute('stroke-width',el==='金剛'?7:5);core.setAttribute('stroke-linecap','round');core.setAttribute('stroke-linejoin','round');core.setAttribute('stroke-dasharray','22 13');core.classList.add('mv15-beam-core');
+  svg.append(back,core);document.body.appendChild(svg);
+  const impact=document.createElement('div');impact.className='mv15-impact';impact.style.left=x2+'px';impact.style.top=y2+'px';impact.style.setProperty('--beam-color',color[el]||'#fff');impact.textContent=glyph[el]||'✦';document.body.appendChild(impact);
+  setTimeout(()=>{svg.remove();impact.remove()},950);
+ }
  function attack(el,uid,index){
   if(!battle||battle.done)return;
   const slot=activeSlot();if(!slot||Number(uid)!==Number(slot.uid)){toast('現在ターン中のドラゴンのアイコンを使ってください');return;}
   const target=battle.enemies?.[index];if(!target||target.hp<=0){toast('生きている敵を選んでください');return;}
   if(!glyph[el])return;
   // Apply damage/status through the game's canonical combat function, then draw the beam using the pre-rendered positions.
-  // Current SVG wave is played by the canonical combat wrapper.
+  playWave(el,uid,index);
   battleTurn(true,el,Number(uid),Number(index));
  }
  function render(){
@@ -55,5 +83,7 @@
  .mv15-glyph{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:radial-gradient(circle at 30% 20%,#fff,color-mix(in srgb,var(--skill-color),white 20%) 35%,var(--skill-color));border:1px solid #ffffffaa;color:white;font-size:29px;font-weight:1000;text-shadow:0 2px 4px #17251c88;box-shadow:0 3px 10px color-mix(in srgb,var(--skill-color),transparent 45%)}
  .mv15-skill-icon b{font-size:11px}.mv15-skill-icon.is-dragging,.mv15-skill-icon.is-pointer-dragging{opacity:.48;transform:scale(.94)}.mv15-dragging-skill{cursor:grabbing!important}
  .enemy-slot.mv15-drop-ready{outline:3px dashed #f4d06d!important;outline-offset:4px!important;filter:brightness(1.2)!important}.mv15-target-label span{margin-left:6px}.mv15-empty-skill{padding:10px;color:#536c5a;font-size:12px}
+ .mv15-beam-overlay{position:fixed;inset:0;z-index:100000;pointer-events:none;overflow:visible}.mv15-beam-core{stroke-dasharray:30 16;animation:mv15-beam-dash .58s linear forwards;filter:drop-shadow(0 0 7px white)}@keyframes mv15-beam-dash{from{stroke-dashoffset:280;opacity:.25}to{stroke-dashoffset:0;opacity:1}}
+ .mv15-impact{position:fixed;z-index:100001;pointer-events:none;transform:translate(-50%,-50%) scale(.2);font-size:32px;font-weight:1000;color:white;text-shadow:0 0 8px var(--beam-color),0 0 20px var(--beam-color);animation:mv15-impact .55s ease-out forwards}@keyframes mv15-impact{35%{transform:translate(-50%,-50%) scale(1.7);opacity:1}100%{transform:translate(-50%,-50%) scale(2.2);opacity:0}}
  `;document.head.appendChild(style);
 })();

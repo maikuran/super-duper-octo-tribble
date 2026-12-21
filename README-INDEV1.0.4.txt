@@ -3,7 +3,7 @@ MEDIEVALVILLE — Indev1.0.5
 Bingo Season 1
 - Event period: 2026-12-21 through 2027-01-07 (local browser date).
 - Nine independent quests. Each claimed quest grants 350 coins.
-- The centre vertical line (quests 2, 5, 8) unlocks Meteor.
+- The centre vertical line (quests 2, 5, 8) unlocks Meteor Dragon.
 - The centre horizontal line (quests 4, 5, 6) unlocks Amethyst Dragon.
 - Completing and claiming all nine quests unlocks Verena Dragon.
 - Line and full-board dragon rewards are claimed separately from quest coin rewards.
@@ -41,10 +41,3 @@ Compatibility and verification
 - ZIP archive filename remains Medievalville-Indev1.0.4.zip. The in-game version remains Indev1.0.5.
 - All JavaScript files pass Node.js syntax checks and the ZIP is checked for integrity.
 - A Chromium headless launch was attempted but did not produce a DOM in this environment. Full browser gameplay, audio playback, CDN dictionary loading, persistent save migration and mobile touch behavior still require in-browser testing; they are not claimed as verified.
-
-Combat / Prism / Arena overhaul
-- Non-Void player attacks now use the current Indev1.0.5 layered SVG wave renderer before turn resolution. The legacy elemental GIF wave and burst assets were removed; the established Void wave and burst remain unchanged.
-- Prism has its own SVG attribute mark in the shared icon registry, the expedition skill dock and the arena skill dock. Prism attacks use a dedicated faceted rainbow SVG wave and no longer fall back to the fire or Void artwork.
-- The arena action strip now shares the expedition battle skill-dock layout. Attribute buttons support desktop drag-and-drop and touch pointer-drag targeting.
-- Verena, Meteor and Amethyst now receive individual anatomy overlays and visible facial features. All dragon overlays use a clearer, friendly eye and expression treatment; Tidecrest retains its wave-shaped signature, and Meteor uses asteroid-like rock details.
-- The dragon's Japanese name is メテオ.

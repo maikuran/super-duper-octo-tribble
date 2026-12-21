@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const VERSION='Indev1.0.3', $=id=>document.getElementById(id);
 const ATTR=['業火','清流','植物','旋風','雷電','大地','ボイド','金剛','Prism'];
-const colors={業火:'#ef633d',清流:'#38a9d0',植物:'#63a85a',旋風:'#62aaa0',雷電:'#e5bd42',大地:'#a17b53',ボイド:'#9874d2',金剛:'#7c9fa9',Prism:'#c17de8'};
+const colors={業火:'#ef633d',清流:'#38a9d0',植物:'#63a85a',旋風:'#62aaa0',雷電:'#e5bd42',大地:'#a17b53',ボイド:'#9874d2',金剛:'#7c9fa9'};
 const paths={
 業火:'<path d="M25 3C27 13 16 15 20 26c-5-3-7-8-6-13C5 22 7 39 19 44c13 5 25-5 22-18-1-6-5-10-10-15 1 8-2 10-5 12 1-8-1-14-1-20Z"/>',
 清流:'<path d="M24 3C18 13 8 23 8 31a16 16 0 0 0 32 0C40 23 30 13 24 3Z"/><path d="M15 31q2 9 10 10"/>',
@@ -13,7 +13,6 @@ const paths={
 大地:'<path d="m24 4 17 12-5 23H12L7 16 24 4Z"/><path d="m16 18 8 7 9-7M24 25v14"/>',
 ボイド:'<path d="m24 3 5 13 14 2-10 9 3 14-12-7-12 7 3-14-10-9 14-2 5-13Z"/><circle cx="24" cy="24" r="5"/>',
 金剛:'<path d="M24 3 42 17 35 42H13L6 17 24 3Z"/><path d="M24 3v39M6 17h36"/>'};
-paths.Prism='<path d="M24 2 33 17 46 22 34 31 30 46 24 37 18 46 14 31 2 22 15 17Z"/><path d="M24 2v35M15 17l19 14M33 17 14 31M2 22h44"/>';
 function icon(el){const c=colors[el]||colors.ボイド,p=paths[el]||paths.ボイド;return `<svg class="mv103-attribute-svg" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true" focusable="false"><circle cx="24" cy="24" r="21" fill="${c}" fill-opacity=".17" stroke="${c}" stroke-width="2.2"/><g fill="none" stroke="${c}" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">${p}</g></svg>`}
 function activeBattle(){return typeof battle!=='undefined'&&battle&&!battle.done?battle:null}
 function renderAttackDock(){const b=activeBattle(),dock=$('battleSkillDock');if(!dock)return;if(!b){return}const team=b.team||[],ally=team.find(x=>x.uid===b.activeUid&&x.hp>0)||team.find(x=>x.hp>0);if(!ally)return;const d=typeof dragon==='function'?dragon(ally.uid):null;if(!d)return;let s={};try{s=spec(d.species)||{}}catch(_){}const elements=[...new Set([...(s.elements||[]),s.element,...(d.elements||[])])].filter(e=>ATTR.includes(e));const enemies=b.enemies||[],first=enemies.findIndex(e=>e.hp>0);dock.innerHTML=`<div class="mv103-attack-heading">${String(s.name||'ドラゴン')} の属性攻撃</div><div class="mv103-attack-icons">${elements.map(el=>{const rank=Number(d.skillNodes?.[el]||0);return `<button type="button" class="element-drag polished-element-drag mv103-icon-only" data-uid="${ally.uid}" data-element="${el}" data-rank="${rank}" draggable="true" aria-label="${el}属性攻撃" title="${el}属性攻撃 · ${rank?'スキルRank '+rank:'通常攻撃'}">${icon(el)}</button>`}).join('')}</div><div class="mv103-attack-hint">属性紋章を敵へドラッグ、またはタップして攻撃</div>`;

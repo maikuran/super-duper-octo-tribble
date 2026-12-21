@@ -14,16 +14,7 @@ const style=document.createElement('style');style.textContent=`
 #mv31Arena .mv31-unit .mv31-hp{width:100%!important;height:15px!important;margin:5px 0!important}
 #mv31Arena .mv31-vs{align-self:center!important;font-size:25px!important}
 @media(max-width:760px){#mv31Arena .mv31-teams{grid-template-columns:1fr!important;gap:8px!important}#mv31Arena .mv31-vs{font-size:20px!important;padding:2px!important}#mv31Arena .mv31-team-list{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))!important;gap:8px!important}#mv31Arena .mv31-unit{min-height:210px!important;padding:8px!important}#mv31Arena .mv31-unit-art{height:120px!important;min-height:120px!important}}
-
 .mv104-milestone-panel{margin:14px 0;padding:16px;border:1px solid #d6c69d;border-radius:15px;background:#fffaf0}.mv104-milestone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.mv104-milestone{padding:12px;background:white;border:1px solid #ded5bd;border-radius:12px}
-#panel-arena .mv31-actions.battle-skill-dock{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;padding:12px!important;border:1px solid #b8cbb6!important;border-radius:14px!important;background:linear-gradient(145deg,#f4f7ee,#e5eee3)!important;color:#30473a!important}
-#panel-arena .mv31-actions .mv103-attack-icons{display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:center!important;justify-content:center!important}
-#panel-arena .mv31-actions .mv103-attack-heading{font-weight:900;color:#30473a}
-#panel-arena .mv31-actions .mv103-attack-hint{font-size:11px;color:#68786b;text-align:center}
-#panel-arena .mv31-actions .mv31-element-button{width:58px!important;height:58px!important;min-width:58px!important;min-height:58px!important;display:grid!important;place-items:center!important;padding:6px!important;font-size:0!important}
-#panel-arena .mv31-actions .mv31-element-button .mv29-element-icon{width:42px!important;height:42px!important;border:0!important;background:transparent!important;box-shadow:none!important}
-#panel-arena .mv31-actions .mv31-element-button svg{width:42px!important;height:42px!important;display:block!important}
-
 `;document.head.append(style);
 // Bingo Season 1 intentionally has no Arena quests. Arena wins never modify Bingo progress.
 // Explicit milestone rewards: Earth at player level 10, Void at player level 25.

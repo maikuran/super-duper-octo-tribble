@@ -84,7 +84,30 @@ mv3StatusMarkup=function(list=[]){return `<span class="status-icons">${(list||[]
 
 // Shoot from the acting dragon's body to the exact enemy slot (or enemy to ally).
 // Use viewport coordinates so the projectile cannot get trapped inside a card.
-// Legacy projectile and impact overlay removed; Indev1.0.5 owns all battle effects.
+function mv14AnimateShot(source,target,element){
+  if(!source||!target)return;
+  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
+  const sx=a.left+a.width*.68,sy=a.top+a.height*.48,tx=b.left+b.width*.45,ty=b.top+b.height*.42;
+  const dx=tx-sx,dy=ty-sy,angle=Math.atan2(dy,dx)*180/Math.PI;
+  const color=({'業火':'#ff713d','清流':'#5edbfa','植物':'#9ce36e','旋風':'#b9f4e7','雷電':'#ffe45c','大地':'#c79a68','金剛':'#c7a8ff'})[element]||'#f4f0d4';
+  const muzzle=document.createElement('i');muzzle.className='mv14-muzzle';muzzle.style.cssText=`left:${sx}px;top:${sy}px;--shot-color:${color}`;document.body.appendChild(muzzle);
+  const shot=document.createElement('i');shot.className='mv14-shot';shot.style.cssText=`left:${sx}px;top:${sy}px;--shot-color:${color};--shot-dx:${dx}px;--shot-dy:${dy}px;--shot-angle:${angle}deg`;document.body.appendChild(shot);
+  const gifShot=document.createElement("img");gifShot.className="mv14-shot-gif";gifShot.src="assets/effects/attack-wave.gif";gifShot.alt="";gifShot.style.cssText=`left:${sx}px;top:${sy}px;--shot-color:${color};--shot-dx:${dx}px;--shot-dy:${dy}px;--shot-angle:${angle}deg`;document.body.appendChild(gifShot);
+  const impact=document.createElement('i');impact.className='mv14-impact';impact.style.cssText=`left:${tx}px;top:${ty}px;--shot-color:${color}`;
+  setTimeout(()=>{document.body.appendChild(impact);target.classList.add('mv14-hit');setTimeout(()=>{impact.remove();target.classList.remove('mv14-hit');},620);},360);
+  setTimeout(()=>{muzzle.remove();shot.remove();gifShot.remove();},520);
+  // Existing animated GIF bursts remain part of the hit, not a static icon overlay.
+  const key=({'業火':'fire','清流':'water','植物':'plant','旋風':'wind','雷電':'lightning','大地':'earth','金剛':'adamant'})[element];
+  if(key){const gif=document.createElement('img');gif.className='element-burst mv14-gif-impact';gif.src=`assets/effects/${key}-burst.gif`;gif.alt='';gif.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:35;pointer-events:none;mix-blend-mode:screen';target.appendChild(gif);setTimeout(()=>gif.remove(),1450);}
+}
+const oldFx=mv3PlayPendingBattleFx;
+mv3PlayPendingBattleFx=function(){
+  if(!battle)return;
+  const p=battle.pendingPlayerFx,e=battle.pendingEnemyFx;
+  if(p){const src=$('myFighter')?.querySelector(`.battle-ally[data-uid="${Number(p.uid||battle.activeUid)}"] .battle-unit-art`)||$('myFighter')?.querySelector('.active-turn .battle-unit-art');const dst=$('enemyFighter')?.querySelector(`.enemy-slot[data-enemy="${Number(p.targetIndex)}"] .battle-unit-art`);mv14AnimateShot(src,dst,p.element);battle.pendingPlayerFx=null;}
+  if(e){const src=$('enemyFighter')?.querySelector(`.enemy-slot[data-enemy="${Number(e.targetIndex ?? ((Number(battle.enemyTurn||0)+battle.enemies.length-1)%battle.enemies.length))}"] .battle-unit-art`);const dst=$('myFighter')?.querySelector(`.battle-ally[data-uid="${Number(e.uid)}"] .battle-unit-art`);mv14AnimateShot(src,dst,e.element);battle.pendingEnemyFx=null;}
+  if(!p&&!e&&typeof oldFx==='function')oldFx();
+};
 
 // Keep battle status icons and dragon textures refreshed after battle transitions.
 try{if(battle){mv3RenderBattleUnits();renderBattleSkills();updateBattle();}}catch(err){console.warn('[Build14 visual correction] refresh skipped',err)}
